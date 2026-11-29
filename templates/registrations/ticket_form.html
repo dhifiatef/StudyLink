@@ -1,0 +1,1029 @@
+{% extends 'base.html' %}
+{% block title %}New Student Application — Study Link{% endblock %}
+{% block page_title %}New Student Application & Intake{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+
+  <!-- Multi-Step Progress Stepper -->
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+    <div style="display: flex; align-items: center; justify-content: space-between; position: relative;">
+      <div class="step-indicator active" id="stepIndicator1" onclick="goToStep(1)">
+        <span class="step-number">1</span>
+        <span class="step-title">Personal Info</span>
+      </div>
+      <div class="step-line" id="stepLine1"></div>
+      <div class="step-indicator" id="stepIndicator2" onclick="goToStep(2)">
+        <span class="step-number">2</span>
+        <span class="step-title">Study Level & Major</span>
+      </div>
+      <div class="step-line" id="stepLine2"></div>
+      <div class="step-indicator" id="stepIndicator3" onclick="goToStep(3)">
+        <span class="step-number">3</span>
+        <span class="step-title">Academic Documents</span>
+      </div>
+      <div class="step-line" id="stepLine3"></div>
+      <div class="step-indicator" id="stepIndicator4" onclick="goToStep(4)">
+        <span class="step-number">4</span>
+        <span class="step-title">Additional Credentials</span>
+      </div>
+      <div class="step-line" id="stepLine4"></div>
+      <div class="step-indicator" id="stepIndicator5" onclick="goToStep(5)">
+        <span class="step-number">5</span>
+        <span class="step-title">Review & Submit</span>
+      </div>
+    </div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" id="applicationForm">
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="alert alert-danger" style="margin-bottom: 20px;">
+      <div style="font-weight: 700; margin-bottom: 6px;">Please correct the errors indicated below:</div>
+      <ul style="margin: 0; padding-left: 20px; font-size: 0.88rem;">
+        {% for field, errors in form.errors.items %}
+          {% for error in errors %}
+            <li><strong>{{ field|title }}:</strong> {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- ========================================================================= -->
+    <!-- STEP 1: PERSONAL INFORMATION -->
+    <!-- ========================================================================= -->
+    <div class="step-card" id="stepPanel1">
+      <div class="card" style="border-top: 4px solid var(--primary);">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span>Step 1 — Personal Information</span>
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+              Select an existing student profile or register a new applicant.
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label class="form-label" style="font-weight: 700;">Select Existing Student Profile</label>
+          {{ form.existing_student }}
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Leave empty if you are registering a new applicant below.</span>
+        </div>
+
+        <div id="newStudentFields" style="background: #f8fafc; border: 1px dashed var(--border); border-radius: var(--radius-md); padding: 20px;">
+          <div style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.05em;">
+            Applicant Bio & Identification
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">First Name *</label>
+              {{ form.new_first_name }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name *</label>
+              {{ form.new_last_name }}
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              {{ form.new_email }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number (with Country Code) *</label>
+              {{ form.new_phone }}
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">Passport Number</label>
+              {{ form.new_passport }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nationality</label>
+              {{ form.new_nationality }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1 Navigation Buttons -->
+        <div style="display: flex; justify-content: flex-end; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+          <button type="button" class="btn btn-primary" onclick="goToStep(2)" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 24px; font-weight: 700;">
+            <span>Next: Study Level & Major &rarr;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 2: STUDY LEVEL & SPECIALIZATION -->
+    <!-- ========================================================================= -->
+    <div class="step-card" id="stepPanel2" style="display: none;">
+      <div class="card" style="border-top: 4px solid var(--primary);">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              <span>Step 2 — Study Level & Specialization</span>
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+              The system dynamically adapts required document fields based on your selected study level.
+            </p>
+          </div>
+        </div>
+
+        <!-- 1. Interactive Study Level Selection Cards (Requirement 1) -->
+        <div style="margin-bottom: 24px;">
+          <label class="form-label" style="font-weight: 800; font-size: 0.95rem; margin-bottom: 12px; display: block;">
+            Select Applicant’s Study Level *
+          </label>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px;">
+            
+            <!-- Bachelor Card -->
+            <div class="level-card active" id="card_BACHELOR" onclick="selectStudyLevel('BACHELOR')">
+              <div style="width: 38px; height: 38px; border-radius: 50%; background: #eff6ff; color: var(--primary); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <div style="font-weight: 800; font-size: 1rem; color: var(--text-main);">Bachelor’s Degree</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Undergraduate 3-4 Year Degree Programs</div>
+            </div>
+
+            <!-- Master Card -->
+            <div class="level-card" id="card_MASTER" onclick="selectStudyLevel('MASTER')">
+              <div style="width: 38px; height: 38px; border-radius: 50%; background: #fdf2f8; color: #db2777; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div style="font-weight: 800; font-size: 1rem; color: var(--text-main);">Master’s Degree</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Postgraduate Taught or Research Masters</div>
+            </div>
+
+            <!-- PhD Card -->
+            <div class="level-card" id="card_PHD" onclick="selectStudyLevel('PHD')">
+              <div style="width: 38px; height: 38px; border-radius: 50%; background: #f5f3ff; color: #7c3aed; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+              </div>
+              <div style="font-weight: 800; font-size: 1rem; color: var(--text-main);">PhD / Doctorate</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Doctoral Research & Dissertation</div>
+            </div>
+
+            <!-- Language Program Card -->
+            <div class="level-card" id="card_LANGUAGE" onclick="selectStudyLevel('LANGUAGE')">
+              <div style="width: 38px; height: 38px; border-radius: 50%; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <div style="font-weight: 800; font-size: 1rem; color: var(--text-main);">Language Program</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Intensive English & Preparation Courses</div>
+            </div>
+          </div>
+
+          <!-- Hidden / Actual Select field for form POST -->
+          <div style="display: none;">
+            {{ form.study_level }}
+          </div>
+        </div>
+
+        <!-- 2. Intended Study Field / Major (Requirement 11) -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 20px;">
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 6px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
+              <span>Intended Study Field / Major *</span>
+            </label>
+            {{ form.study_field }}
+            <span style="font-size: 0.78rem; color: var(--text-muted);">
+              Enter student’s specialization. For research programs, the research proposal must be aligned with this field.
+            </span>
+          </div>
+
+          <!-- Research-Based Option (Shown for Master's and PhD) -->
+          <div id="researchBasedBox" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 700; color: var(--text-main);">
+              {{ form.is_research_based }}
+              <span>Research-Based Postgraduate Program (Requires Academic Research Proposal)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. University & Academic Program -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Target University / Institute *</label>
+            {{ form.university }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Academic Program *</label>
+            {{ form.program }}
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Intake Term *</label>
+            {{ form.intake }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            {{ form.priority }}
+          </div>
+        </div>
+
+        <!-- Urgency Toggle Card -->
+        <div style="background: #fffafa; border: 1px solid #fecaca; border-radius: var(--radius-md); padding: 14px 16px; margin-top: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+            {{ form.is_urgent }}
+            <label for="id_is_urgent" style="font-weight: 700; color: #dc2626; cursor: pointer; margin: 0; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+              <span>Mark this Application as URGENT (Fast-Track Processing)</span>
+            </label>
+          </div>
+          <div id="urgentReasonBox" style="margin-top: 10px;">
+            <label class="form-label" style="font-size: 0.8rem; color: #991b1b;">Urgent Processing Note & Staff Instructions:</label>
+            {{ form.urgent_reason }}
+          </div>
+        </div>
+
+        <!-- Step 2 Navigation Buttons -->
+        <div style="display: flex; justify-content: space-between; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+          <button type="button" class="btn btn-secondary" onclick="goToStep(1)">&larr; Back to Personal Info</button>
+          <button type="button" class="btn btn-primary" onclick="goToStep(3)" style="padding: 10px 24px; font-weight: 700;">
+            Next: Upload Required Documents &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 3: REQUIRED ACADEMIC DOCUMENTS -->
+    <!-- ========================================================================= -->
+    <div class="step-card" id="stepPanel3" style="display: none;">
+      <div class="card" style="border-top: 4px solid var(--primary);">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+              <span>Step 3 — Required Academic Documents</span>
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+              Each document has its own dedicated upload field. Allowed formats: PDF, JPG, PNG (Max 10MB each).
+            </p>
+          </div>
+          <span class="badge badge-info" id="step3LevelBadge">Bachelor's Degree</span>
+        </div>
+
+        <!-- SECTION A: Basic Documents (Required for All Applicants) -->
+        <div style="margin-bottom: 24px;">
+          <div style="font-size: 0.85rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
+            <span>Basic Identity Documents (All Applicants)</span>
+            <span class="badge badge-danger" style="font-size: 0.7rem;">Required</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <!-- 1. Personal Photo -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">1. Personal Photo</div>
+                <span class="badge badge-info" style="font-size: 0.72rem;">White Background</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Clear portrait photograph with plain white background.
+              </p>
+              {{ form.doc_personal_photo }}
+            </div>
+
+            <!-- 2. Passport Copy -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">2. Passport Copy</div>
+                <span class="badge badge-info" style="font-size: 0.72rem;">Data & Info Page</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                High quality scan of passport information page.
+              </p>
+              {{ form.doc_passport_copy }}
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION B: High School Documents (Language, Bachelor, Master) -->
+        <div id="sectionHighSchool" style="margin-bottom: 24px;">
+          <div style="font-size: 0.85rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
+            <span>High School / Secondary Academic Documents</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <!-- High School Cert - Arabic -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">High School Certificate — Arabic</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">Arabic Original</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Original secondary school diploma/certificate.
+              </p>
+              {{ form.doc_high_school_cert_ar }}
+            </div>
+
+            <!-- High School Cert - English -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">High School Certificate — English</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">English Translation</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Certified official English translation.
+              </p>
+              {{ form.doc_high_school_cert_en }}
+            </div>
+
+            <!-- High School Transcript - Arabic (Bachelor & Master only) -->
+            <div class="doc-upload-box doc-slot-transcript">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">High School Transcript — Arabic</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">Arabic Original</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Official academic marks sheet for all secondary years.
+              </p>
+              {{ form.doc_high_school_transcript_ar }}
+            </div>
+
+            <!-- High School Transcript - English (Bachelor & Master only) -->
+            <div class="doc-upload-box doc-slot-transcript">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">High School Transcript — English</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">English Translation</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Certified official English translation of transcript.
+              </p>
+              {{ form.doc_high_school_transcript_en }}
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION C: Bachelor's Degree Documents (Master & PhD only) -->
+        <div id="sectionBachelorDocs" style="display: none; margin-bottom: 24px;">
+          <div style="font-size: 0.85rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
+            <span>Undergraduate (Bachelor’s Degree) Documents</span>
+            <span class="badge badge-danger" style="font-size: 0.7rem;">Required</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <!-- Bachelor Cert - Arabic -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Bachelor’s Certificate — Arabic</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">Arabic Original</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Original undergraduate degree scroll / graduation certificate.
+              </p>
+              {{ form.doc_bachelor_cert_ar }}
+            </div>
+
+            <!-- Bachelor Cert - English -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Bachelor’s Certificate — English</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">English Translation</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Official English translation of bachelor degree scroll.
+              </p>
+              {{ form.doc_bachelor_cert_en }}
+            </div>
+
+            <!-- Bachelor Transcript - Arabic -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Bachelor’s Transcript — Arabic</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">Arabic Original</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Complete transcript of all semesters and final CGPA.
+              </p>
+              {{ form.doc_bachelor_transcript_ar }}
+            </div>
+
+            <!-- Bachelor Transcript - English -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Bachelor’s Transcript — English</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">English Translation</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Certified English translation of complete transcript.
+              </p>
+              {{ form.doc_bachelor_transcript_en }}
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION D: Master's Degree Documents (PhD only) -->
+        <div id="sectionMasterDocs" style="display: none; margin-bottom: 24px;">
+          <div style="font-size: 0.85rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px;">
+            <span>Postgraduate (Master’s Degree) Documents</span>
+            <span class="badge badge-danger" style="font-size: 0.7rem;">Required for PhD</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <!-- Master Cert - Arabic -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Master’s Certificate — Arabic</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">Arabic Original</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Original postgraduate Master degree scroll.
+              </p>
+              {{ form.doc_master_cert_ar }}
+            </div>
+
+            <!-- Master Cert - English -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Master’s Certificate — English</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">English Translation</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Certified English translation of Master degree certificate.
+              </p>
+              {{ form.doc_master_cert_en }}
+            </div>
+
+            <!-- Master Transcript - Arabic -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Master’s Transcript — Arabic</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">Arabic Original</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Master’s transcript showing coursework & thesis grades.
+              </p>
+              {{ form.doc_master_transcript_ar }}
+            </div>
+
+            <!-- Master Transcript - English -->
+            <div class="doc-upload-box">
+              <div class="doc-upload-header">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Master’s Transcript — English</div>
+                <span class="badge badge-gray" style="font-size: 0.72rem;">English Translation</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+                Certified English translation of Master’s transcript.
+              </p>
+              {{ form.doc_master_transcript_en }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 Navigation Buttons -->
+        <div style="display: flex; justify-content: space-between; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+          <button type="button" class="btn btn-secondary" onclick="goToStep(2)">&larr; Back to Study Level</button>
+          <button type="button" class="btn btn-primary" onclick="goToStep(4)" style="padding: 10px 24px; font-weight: 700;">
+            Next: Additional Credentials &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 4: ADDITIONAL DOCUMENTS & CREDENTIALS -->
+    <!-- ========================================================================= -->
+    <div class="step-card" id="stepPanel4" style="display: none;">
+      <div class="card" style="border-top: 4px solid var(--primary);">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              <span>Step 4 — Additional Documents & Credentials</span>
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+              Upload CV, English qualifications, recommendation letters, work experience, and research proposals.
+            </p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          
+          <!-- Student CV (Bachelor, Master, PhD) -->
+          <div class="doc-upload-box" id="box_student_cv">
+            <div class="doc-upload-header">
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Student Curriculum Vitae (CV)</div>
+              <span class="badge badge-danger" style="font-size: 0.72rem;">Email & Phone Required</span>
+            </div>
+            <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+              Must contain student's current email address and contact phone number.
+            </p>
+            {{ form.doc_student_cv }}
+          </div>
+
+          <!-- English Language Certificate (Master, PhD, optional Bachelor) -->
+          <div class="doc-upload-box" id="box_english_cert">
+            <div class="doc-upload-header">
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">English Language Certificate</div>
+              <span class="badge badge-info" style="font-size: 0.72rem;">e.g. IELTS 5.5+ / TOEFL</span>
+            </div>
+            <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+              Official IELTS, TOEFL, PTE, or English proficiency score.
+            </p>
+            {{ form.doc_english_cert }}
+          </div>
+
+          <!-- Work Experience Certificate (Master, PhD) -->
+          <div class="doc-upload-box" id="box_work_experience" style="display: none;">
+            <div class="doc-upload-header">
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Work Experience Certificate</div>
+              <span class="badge badge-info" style="font-size: 0.72rem;">Stamped & Signed</span>
+            </div>
+            <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+              Must be related to the field, officially stamped/signed in English.
+            </p>
+            {{ form.doc_work_experience }}
+          </div>
+
+          <!-- Research Proposal (PhD or Research Master's) -->
+          <div class="doc-upload-box" id="box_research_proposal" style="display: none;">
+            <div class="doc-upload-header">
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Research Proposal</div>
+              <span class="badge badge-danger" id="badgeResearchProposal" style="font-size: 0.72rem;">Required for Research</span>
+            </div>
+            <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+              Written in English, directly related to intended study field / major.
+            </p>
+            {{ form.doc_research_proposal }}
+          </div>
+
+          <!-- Recommendation Letter 1 (Master, PhD) -->
+          <div class="doc-upload-box" id="box_recommendation_1" style="display: none;">
+            <div class="doc-upload-header">
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Recommendation Letter 1</div>
+              <span class="badge badge-info" style="font-size: 0.72rem;">Academic Referee 1</span>
+            </div>
+            <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+              Written in English by academic referee with their address & phone number.
+            </p>
+            {{ form.doc_recommendation_letter_1 }}
+          </div>
+
+          <!-- Recommendation Letter 2 (Master, PhD) -->
+          <div class="doc-upload-box" id="box_recommendation_2" style="display: none;">
+            <div class="doc-upload-header">
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Recommendation Letter 2</div>
+              <span class="badge badge-info" style="font-size: 0.72rem;">Academic Referee 2</span>
+            </div>
+            <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+              Written in English by second academic referee with their address & phone.
+            </p>
+            {{ form.doc_recommendation_letter_2 }}
+          </div>
+
+          <!-- Other Document (All) -->
+          <div class="doc-upload-box" style="grid-column: span 2;">
+            <div class="doc-upload-header">
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">Other Supporting Document (Optional)</div>
+              <span class="badge badge-gray" style="font-size: 0.72rem;">Optional</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 8px;">
+              <div>
+                {{ form.doc_other_file }}
+              </div>
+              <div>
+                {{ form.doc_other_title }}
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Step 4 Navigation Buttons -->
+        <div style="display: flex; justify-content: space-between; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+          <button type="button" class="btn btn-secondary" onclick="goToStep(3)">&larr; Back to Academic Docs</button>
+          <button type="button" class="btn btn-primary" onclick="goToStep(5)" style="padding: 10px 24px; font-weight: 700;">
+            Next: Review & Submit Checklist &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- STEP 5: REVIEW & SUBMIT CHECKLIST -->
+    <!-- ========================================================================= -->
+    <div class="step-card" id="stepPanel5" style="display: none;">
+      <div class="card" style="border-top: 4px solid var(--primary);">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <span>Step 5 — Application Review & Submission Checklist</span>
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+              Verify all application details and document upload status before submitting.
+            </p>
+          </div>
+        </div>
+
+        <!-- Application Summary Card -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 20px;">
+          <div style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.05em;">
+            Application Overview
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 0.88rem;">
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Study Level</div>
+              <div id="reviewLevelText" style="font-weight: 800; color: var(--primary); font-size: 1rem;">Bachelor’s Degree</div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Intended Major</div>
+              <div id="reviewMajorText" style="font-weight: 700; color: var(--text-main);">-</div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Program Type</div>
+              <div id="reviewResearchText" style="font-weight: 600;">Taught Coursework</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Document Verification Checklist (Requirement 9 & 10) -->
+        <div style="margin-bottom: 24px;">
+          <div style="font-size: 0.9rem; font-weight: 800; color: var(--text-main); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+            <span>Required Documents Checklist</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Dynamic Verification Matrix</span>
+          </div>
+
+          <div id="reviewChecklistContainer" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Generated dynamically by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Administrative & Commission Assignment Section -->
+        <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 24px;">
+          <div style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.05em;">
+            Commission & Staff Assignment
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label">Estimated Commission</label>
+              {{ form.commission_amount }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Currency</label>
+              {{ form.commission_currency }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assign To Staff Member</label>
+              {{ form.assigned_employee }}
+            </div>
+          </div>
+          <div class="form-group" style="margin-top: 10px;">
+            <label class="form-label">Application Notes & Instructions</label>
+            {{ form.notes }}
+          </div>
+        </div>
+
+        <!-- Step 5 Navigation Buttons -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 18px;">
+          <button type="button" class="btn btn-secondary" onclick="goToStep(4)">&larr; Back to Credentials</button>
+          <button type="submit" class="btn btn-primary" style="padding: 14px 36px; font-weight: 800; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Submit Application & Upload Files</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<style>
+/* Stepper Styles */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  z-index: 2;
+  background: #ffffff;
+  padding: 4px 8px;
+}
+.step-number {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #64748b;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.step-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #64748b;
+  transition: all 0.2s ease;
+}
+.step-indicator.active .step-number {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+.step-indicator.active .step-title {
+  color: var(--primary);
+}
+.step-indicator.completed .step-number {
+  background: var(--status-success);
+  color: #ffffff;
+}
+.step-line {
+  flex: 1;
+  height: 2px;
+  background: #e2e8f0;
+  margin: 0 8px;
+}
+.step-line.active {
+  background: var(--primary);
+}
+
+/* Study Level Cards */
+.level-card {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.level-card:hover {
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.level-card.active {
+  border-color: var(--primary);
+  background: #f8fbff;
+  box-shadow: 0 0 0 1px var(--primary), 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
+/* Upload Box Component */
+.doc-upload-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  transition: all 0.2s ease;
+}
+.doc-upload-box:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-sm);
+}
+.doc-upload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+</style>
+
+{% block extra_js %}
+<script>
+let currentStep = 1;
+
+function goToStep(step) {
+  if (step < 1 || step > 5) return;
+  
+  // Hide all panels
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('stepPanel' + i).style.display = 'none';
+    const ind = document.getElementById('stepIndicator' + i);
+    ind.classList.remove('active');
+    if (i < step) {
+      ind.classList.add('completed');
+    } else {
+      ind.classList.remove('completed');
+    }
+    if (i < 5) {
+      const line = document.getElementById('stepLine' + i);
+      if (i < step) {
+        line.classList.add('active');
+      } else {
+        line.classList.remove('active');
+      }
+    }
+  }
+
+  // Show target panel
+  document.getElementById('stepPanel' + step).style.display = 'block';
+  document.getElementById('stepIndicator' + step).classList.add('active');
+  currentStep = step;
+
+  if (step === 5) {
+    buildReviewChecklist();
+  }
+
+  window.scrollTo({ top: 120, behavior: 'smooth' });
+}
+
+function selectStudyLevel(level) {
+  document.getElementById('study_level_select').value = level;
+  
+  ['BACHELOR', 'MASTER', 'PHD', 'LANGUAGE'].forEach(lvl => {
+    const card = document.getElementById('card_' + lvl);
+    if (card) {
+      if (lvl === level) {
+        card.classList.add('active');
+      } else {
+        card.classList.remove('active');
+      }
+    }
+  });
+
+  updateDocumentChecklist();
+}
+
+function updateDocumentChecklist() {
+  const level = document.getElementById('study_level_select').value || 'BACHELOR';
+  const isResearch = document.getElementById('is_research_based_input')?.checked || false;
+
+  // Step 3 Level Badge
+  const levelNames = {
+    'BACHELOR': 'Bachelor’s Degree Requirements',
+    'MASTER': 'Master’s Degree Requirements',
+    'PHD': 'PhD / Doctorate Requirements',
+    'LANGUAGE': 'Language Program Requirements'
+  };
+  document.getElementById('step3LevelBadge').textContent = levelNames[level] || level;
+
+  // Show/Hide Research Checkbox (Only for Master's and PhD)
+  const researchBox = document.getElementById('researchBasedBox');
+  if (level === 'MASTER' || level === 'PHD') {
+    researchBox.style.display = 'block';
+  } else {
+    researchBox.style.display = 'none';
+  }
+
+  // Section Visibility
+  const secHighSchool = document.getElementById('sectionHighSchool');
+  const secBachelor = document.getElementById('sectionBachelorDocs');
+  const secMaster = document.getElementById('sectionMasterDocs');
+
+  const boxCV = document.getElementById('box_student_cv');
+  const boxEnglish = document.getElementById('box_english_cert');
+  const boxWorkExp = document.getElementById('box_work_experience');
+  const boxProposal = document.getElementById('box_research_proposal');
+  const boxRec1 = document.getElementById('box_recommendation_1');
+  const boxRec2 = document.getElementById('box_recommendation_2');
+
+  // Transcript items in high school
+  const hsTranscripts = document.querySelectorAll('.doc-slot-transcript');
+
+  if (level === 'LANGUAGE') {
+    secHighSchool.style.display = 'block';
+    hsTranscripts.forEach(el => el.style.display = 'none'); // Language does not require HS transcript
+    secBachelor.style.display = 'none';
+    secMaster.style.display = 'none';
+
+    boxCV.style.display = 'none';
+    boxEnglish.style.display = 'none';
+    boxWorkExp.style.display = 'none';
+    boxProposal.style.display = 'none';
+    boxRec1.style.display = 'none';
+    boxRec2.style.display = 'none';
+
+  } else if (level === 'BACHELOR') {
+    secHighSchool.style.display = 'block';
+    hsTranscripts.forEach(el => el.style.display = 'block');
+    secBachelor.style.display = 'none';
+    secMaster.style.display = 'none';
+
+    boxCV.style.display = 'block';
+    boxEnglish.style.display = 'block';
+    boxWorkExp.style.display = 'none';
+    boxProposal.style.display = 'none';
+    boxRec1.style.display = 'none';
+    boxRec2.style.display = 'none';
+
+  } else if (level === 'MASTER') {
+    secHighSchool.style.display = 'block';
+    hsTranscripts.forEach(el => el.style.display = 'block');
+    secBachelor.style.display = 'block';
+    secMaster.style.display = 'none';
+
+    boxCV.style.display = 'block';
+    boxEnglish.style.display = 'block';
+    boxWorkExp.style.display = 'block';
+    boxRec1.style.display = 'block';
+    boxRec2.style.display = 'block';
+    boxProposal.style.display = 'block';
+
+  } else if (level === 'PHD') {
+    secHighSchool.style.display = 'none'; // PhD only requires Bachelor and Master docs
+    secBachelor.style.display = 'block';
+    secMaster.style.display = 'block';
+
+    boxCV.style.display = 'block';
+    boxEnglish.style.display = 'block';
+    boxWorkExp.style.display = 'block';
+    boxProposal.style.display = 'block';
+    boxRec1.style.display = 'block';
+    boxRec2.style.display = 'block';
+  }
+}
+
+function buildReviewChecklist() {
+  const level = document.getElementById('study_level_select').value || 'BACHELOR';
+  const major = document.getElementById('study_field_input')?.value || 'Not specified';
+  const isResearch = document.getElementById('is_research_based_input')?.checked || false;
+
+  const levelLabels = {
+    'BACHELOR': 'Bachelor’s Degree',
+    'MASTER': 'Master’s Degree',
+    'PHD': 'PhD / Doctorate',
+    'LANGUAGE': 'Language Program'
+  };
+
+  document.getElementById('reviewLevelText').textContent = levelLabels[level] || level;
+  document.getElementById('reviewMajorText').textContent = major;
+  document.getElementById('reviewResearchText').textContent = isResearch ? 'Research-Based Degree' : 'Taught Coursework';
+
+  // Build checklist dynamically
+  const container = document.getElementById('reviewChecklistContainer');
+  container.innerHTML = '';
+
+  const docDefs = [
+    { field: 'doc_personal_photo', label: '1. Personal Photo (White Background)', req: true, levels: ['LANGUAGE', 'BACHELOR', 'MASTER', 'PHD'] },
+    { field: 'doc_passport_copy', label: '2. Passport Copy (Data Page)', req: true, levels: ['LANGUAGE', 'BACHELOR', 'MASTER', 'PHD'] },
+    { field: 'doc_high_school_cert_ar', label: 'High School Certificate — Arabic', req: true, levels: ['LANGUAGE', 'BACHELOR', 'MASTER'] },
+    { field: 'doc_high_school_cert_en', label: 'High School Certificate — English Translation', req: true, levels: ['LANGUAGE', 'BACHELOR', 'MASTER'] },
+    { field: 'doc_high_school_transcript_ar', label: 'High School Transcript — Arabic', req: true, levels: ['BACHELOR', 'MASTER'] },
+    { field: 'doc_high_school_transcript_en', label: 'High School Transcript — English Translation', req: true, levels: ['BACHELOR', 'MASTER'] },
+    { field: 'doc_bachelor_cert_ar', label: 'Bachelor’s Degree Certificate — Arabic', req: true, levels: ['MASTER', 'PHD'] },
+    { field: 'doc_bachelor_cert_en', label: 'Bachelor’s Degree Certificate — English Translation', req: true, levels: ['MASTER', 'PHD'] },
+    { field: 'doc_bachelor_transcript_ar', label: 'Bachelor’s Degree Transcript — Arabic', req: true, levels: ['MASTER', 'PHD'] },
+    { field: 'doc_bachelor_transcript_en', label: 'Bachelor’s Degree Transcript — English Translation', req: true, levels: ['MASTER', 'PHD'] },
+    { field: 'doc_master_cert_ar', label: 'Master’s Degree Certificate — Arabic', req: true, levels: ['PHD'] },
+    { field: 'doc_master_cert_en', label: 'Master’s Degree Certificate — English Translation', req: true, levels: ['PHD'] },
+    { field: 'doc_master_transcript_ar', label: 'Master’s Degree Transcript — Arabic', req: true, levels: ['PHD'] },
+    { field: 'doc_master_transcript_en', label: 'Master’s Degree Transcript — English Translation', req: true, levels: ['PHD'] },
+    { field: 'doc_student_cv', label: 'Student CV (with Contact Details)', req: true, levels: ['BACHELOR', 'MASTER', 'PHD'] },
+    { field: 'doc_english_cert', label: 'English Language Certificate (IELTS / Equivalent)', req: (level === 'MASTER' || level === 'PHD'), levels: ['MASTER', 'PHD'] },
+    { field: 'doc_work_experience', label: 'Work Experience Certificate (Official English)', req: (level === 'MASTER' || level === 'PHD'), levels: ['MASTER', 'PHD'] },
+    { field: 'doc_recommendation_letter_1', label: 'Recommendation Letter 1 (Referee Details)', req: (level === 'MASTER' || level === 'PHD'), levels: ['MASTER', 'PHD'] },
+    { field: 'doc_recommendation_letter_2', label: 'Recommendation Letter 2 (Referee Details)', req: (level === 'MASTER' || level === 'PHD'), levels: ['MASTER', 'PHD'] },
+    { field: 'doc_research_proposal', label: 'Research Proposal (in English, related to Field)', req: (level === 'PHD' || (level === 'MASTER' && isResearch)), levels: ['MASTER', 'PHD'] }
+  ];
+
+  docDefs.forEach(doc => {
+    if (doc.levels.includes(level)) {
+      const input = document.querySelector(`[name="${doc.field}"]`);
+      const isSelected = input && input.files && input.files.length > 0;
+      const fileName = isSelected ? input.files[0].name : 'Not selected';
+
+      const row = document.createElement('div');
+      row.style.cssText = `padding: 10px 14px; border: 1px solid ${isSelected ? '#bbf7d0' : (doc.req ? '#fed7aa' : '#e2e8f0')}; background: ${isSelected ? '#f0fdf4' : (doc.req ? '#fffaf5' : '#f8fafc')}; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;`;
+
+      row.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="color: ${isSelected ? '#16a34a' : (doc.req ? '#ea580c' : '#94a3b8')}; display: inline-flex;">
+            ${isSelected ? 
+              '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' : 
+              '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>'
+            }
+          </span>
+          <div>
+            <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main);">${doc.label}</div>
+            <div style="font-size: 0.76rem; color: ${isSelected ? '#15803d' : '#64748b'};">${isSelected ? 'File: ' + fileName : (doc.req ? 'Pending upload' : 'Optional')}</div>
+          </div>
+        </div>
+        <div>
+          ${isSelected ? 
+            '<span class="badge badge-success" style="font-size: 0.72rem;">Ready to Upload</span>' : 
+            (doc.req ? '<span class="badge badge-warning" style="font-size: 0.72rem;">Required</span>' : '<span class="badge badge-gray" style="font-size: 0.72rem;">Optional</span>')
+          }
+        </div>
+      `;
+      container.appendChild(row);
+    }
+  });
+}
+
+// Initial setup on DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  const currentLevel = document.getElementById('study_level_select')?.value || 'BACHELOR';
+  selectStudyLevel(currentLevel);
+});
+</script>
+{% endblock %}
+{% endblock %}

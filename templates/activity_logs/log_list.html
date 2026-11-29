@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Activity Logs — Study Link{% endblock %}
+{% block page_title %}System Activity & Audit Logs{% endblock %}
+
+{% block content %}
+<div style="max-width: 1300px; margin: 0 auto;">
+  <div class="card" style="border-top: 4px solid var(--primary);">
+    <div class="card-header">
+      <h3 class="card-title">Activity Audit Trail</h3>
+      <form method="GET" class="search-box" style="margin: 0; max-width: 380px;">
+        <span class="search-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+        </span>
+        <input type="text" name="q" value="{{ query }}" class="search-input" placeholder="Search user, action, object...">
+      </form>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Staff User</th>
+            <th>Action Performed</th>
+            <th>Target Reference</th>
+            <th>IP Address</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in page_obj %}
+          <tr>
+            <td>
+              <span style="font-size: 0.82rem; color: var(--text-muted);">
+                {{ log.created_at|date:"Y-m-d · H:i:s" }}
+              </span>
+            </td>
+            <td>
+              <span style="font-weight: 600;">
+                {{ log.user.display_name|default:'System Automation' }}
+              </span>
+            </td>
+            <td>
+              <span style="font-weight: 600; color: var(--text-main);">{{ log.action }}</span>
+            </td>
+            <td>
+              {% if log.object_repr %}
+              <code>{{ log.object_repr }}</code>
+              {% else %}
+              <span style="color: var(--text-light);">-</span>
+              {% endif %}
+            </td>
+            <td>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">{{ log.ip_address|default:'127.0.0.1' }}</span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 30px; color: var(--text-muted);">
+              No activity logs recorded.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-wrapper">
+      <div style="font-size: 0.82rem; color: var(--text-muted);">
+        Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      </div>
+      <div class="pagination-pages">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}" class="page-link">&laquo; Prev</a>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+          <span class="page-link active">{{ num }}</span>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+          <a href="?page={{ num }}&q={{ query }}" class="page-link">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}" class="page-link">Next &raquo;</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

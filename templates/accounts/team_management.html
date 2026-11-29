@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% block title %}Account Management — Study Link{% endblock %}
+{% block page_title %}Account Management{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+
+  <!-- Pending Approvals Alert / Section -->
+  {% if pending_users and user.is_super_admin %}
+  <div class="card" style="border-left: 4px solid var(--status-warning); background: #fffdf5;">
+    <div class="card-header" style="border-bottom: 1px solid #fde68a;">
+      <h3 class="card-title" style="color: var(--status-warning-text); display: flex; align-items: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Pending Registration Approvals ({{ pending_users.count }})</span>
+      </h3>
+      <span class="badge badge-warning">Requires Admin Action</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>Username</th>
+            <th>Requested Role</th>
+            <th>Email / Phone</th>
+            <th>Date Registered</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p_user in pending_users %}
+          <tr>
+            <td>
+              <div style="font-weight: 700;">{{ p_user.display_name }}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">{{ p_user.department }}</div>
+            </td>
+            <td><code>{{ p_user.username }}</code></td>
+            <td><span class="badge {{ p_user.role_badge_class }}">{{ p_user.get_role_display }}</span></td>
+            <td>
+              <div style="font-size: 0.82rem;">{{ p_user.email }}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">{{ p_user.phone|default:'-' }}</div>
+            </td>
+            <td><span style="font-size: 0.8rem;">{{ p_user.date_joined|date:"M d, Y · H:i" }}</span></td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <a href="{% url 'accounts:approve_user_status' p_user.pk %}" class="btn btn-success btn-sm">
+                  Approve & Activate
+                </a>
+                <a href="{% url 'accounts:delete_user' p_user.pk %}" onclick="return confirm('Reject and delete this registration?');" class="btn btn-danger btn-sm">
+                  Reject
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Add Team Account Section (Matching Admin Wireframe) -->
+  {% if user.is_super_admin %}
+  <div class="card" style="border-top: 4px solid var(--primary);">
+    <div class="card-header">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+        <span>Add Team Account</span>
+      </h3>
+      <span style="font-size: 0.8rem; color: var(--text-muted);">Super Admin Provisioning Console</span>
+    </div>
+
+    <form method="POST" action="{% url 'accounts:team_management' %}">
+      {% csrf_token %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: flex-end;">
+        <div>
+          <label class="form-label">Username</label>
+          {{ form.username }}
+        </div>
+        <div>
+          <label class="form-label">Password</label>
+          {{ form.password }}
+        </div>
+        <div>
+          <label class="form-label">Role</label>
+          {{ form.role }}
+        </div>
+        <div>
+          <label class="form-label">Email</label>
+          {{ form.email }}
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+            <span>Add Account</span>
+          </button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 10px;">
+        <div>
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+        </div>
+        <div>
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+        </div>
+        <div>
+          <label class="form-label">Phone</label>
+          {{ form.phone }}
+        </div>
+        <div>
+          <label class="form-label">Department</label>
+          {{ form.department }}
+        </div>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Team Summary Count Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 24px;">
+    <div class="stat-card success">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span class="stat-label">Marketing Team</span>
+        <span style="color: var(--status-success); display: inline-flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        </span>
+      </div>
+      <div class="stat-value" style="color: var(--status-success);">{{ marketing_count }}</div>
+      <div class="stat-subtext">Active Recruitment Advisors</div>
+    </div>
+
+    <div class="stat-card warning">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span class="stat-label">Registration Team</span>
+        <span style="color: var(--status-warning); display: inline-flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span>
+      </div>
+      <div class="stat-value" style="color: var(--status-warning);">{{ registration_count }}</div>
+      <div class="stat-subtext">Visa & Admissions Officers</div>
+    </div>
+
+    <div class="stat-card indigo">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span class="stat-label">Total Active Staff</span>
+        <span style="color: var(--status-indigo); display: inline-flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+      </div>
+      <div class="stat-value" style="color: var(--status-indigo);">{{ total_staff }}</div>
+      <div class="stat-subtext">Across All Departments</div>
+    </div>
+  </div>
+
+  <!-- Team Accounts Directory -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Active Team Members</h3>
+      <span class="badge badge-info">{{ users.count }} Total Users</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Department</th>
+            <th>Email / Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in users %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                  {{ member.first_name|default:member.username|slice:":1"|upper }}
+                </div>
+                <div>
+                  <div style="font-weight: 600;">{{ member.display_name }}</div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">{{ member.job_title|default:'Staff Member' }}</div>
+                </div>
+              </div>
+            </td>
+            <td><code>{{ member.username }}</code></td>
+            <td>
+              <span class="badge {{ member.role_badge_class }}">
+                {{ member.get_role_display }}
+              </span>
+            </td>
+            <td>{{ member.department|default:'General' }}</td>
+            <td>
+              <div style="font-size: 0.82rem;">{{ member.email|default:'-' }}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">{{ member.phone|default:'-' }}</div>
+            </td>
+            <td>
+              {% if not member.is_approved %}
+              <span class="badge badge-warning">Pending Approval</span>
+              {% elif member.is_active %}
+              <span class="badge badge-success">Active</span>
+              {% else %}
+              <span class="badge badge-danger">Disabled</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if user.is_super_admin and member != user %}
+              <div style="display: flex; align-items: center; gap: 6px;">
+                {% if not member.is_approved %}
+                <a href="{% url 'accounts:approve_user_status' member.pk %}" class="btn btn-success btn-sm">
+                  Approve
+                </a>
+                {% else %}
+                <a href="{% url 'accounts:toggle_user_status' member.pk %}" class="btn btn-secondary btn-sm" title="Toggle Active">
+                  {% if member.is_active %}Disable{% else %}Enable{% endif %}
+                </a>
+                {% endif %}
+                
+                <button onclick="openResetModal('{{ member.pk }}', '{{ member.display_name }}')" class="btn btn-secondary btn-sm" title="Reset Password">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-1.5 1.5L14 9l-1.5-1.5L10 10l-1.5-1.5L6 11l-4 4 1 1 2-2 2 2 2-2 2 2 1-1 4-4 2.5-2.5"/></svg>
+                </button>
+
+                <a href="{% url 'accounts:delete_user' member.pk %}" onclick="return confirm('Are you sure you want to permanently delete this user account?');" class="btn btn-danger btn-sm" title="Delete">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </a>
+              </div>
+              {% else %}
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Current User</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div id="resetPasswordModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Reset User Password</h3>
+      <button class="modal-close" onclick="closeModal('resetPasswordModal')">&times;</button>
+    </div>
+    <form id="resetPasswordForm" method="POST" action="">
+      {% csrf_token %}
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+          Setting a new password for <strong id="resetTargetName"></strong>.
+        </p>
+        <div class="form-group">
+          <label class="form-label">New Password (minimum 6 characters)</label>
+          <input type="password" name="new_password" class="form-input" required minlength="6" placeholder="Enter new password">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('resetPasswordModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+function openResetModal(userId, userName) {
+  document.getElementById('resetTargetName').textContent = userName;
+  document.getElementById('resetPasswordForm').action = `/accounts/team/${userId}/reset-password/`;
+  openModal('resetPasswordModal');
+}
+</script>
+{% endblock %}
+{% endblock %}

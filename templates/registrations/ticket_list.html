@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Registration Tickets — Study Link{% endblock %}
+{% block page_title %}Student Registration Tickets{% endblock %}
+
+{% block content %}
+<div style="max-width: 1400px; margin: 0 auto;">
+
+  <!-- Filter & Action Header (Matching Wireframe) -->
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 24px;">
+    
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
+      <!-- Search Box with Vector Search Icon -->
+      <form method="GET" class="search-box" style="margin: 0; max-width: 500px;">
+        <span class="search-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+        </span>
+        <input type="text" name="q" value="{{ query }}" class="search-input" placeholder="Search by name, student ID, passport, agent, urgent reason...">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <input type="hidden" name="emgs" value="{{ emgs_filter }}">
+      </form>
+
+      <!-- Apply Student Ticket Action CTA -->
+      <a href="{% url 'registrations:ticket_create' %}" class="btn btn-primary" style="box-shadow: 0 4px 6px -1px rgba(37,99,235,0.25); display: inline-flex; align-items: center; gap: 6px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+        <span>New Ticket: Apply for a Student</span>
+      </a>
+    </div>
+
+    <!-- Application Status Filter Pills (Matching Mockup) -->
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px;">
+      
+      <!-- Primary Status Pills -->
+      <div class="pill-tabs">
+        <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase;">Status:</span>
+        
+        <a href="?status=ALL&q={{ query }}&emgs={{ emgs_filter }}" class="pill-tab {% if status_filter == 'ALL' %}active{% endif %}">
+          All ({{ all_count }})
+        </a>
+        <a href="?status=URGENT&q={{ query }}&emgs={{ emgs_filter }}" class="pill-tab urgent {% if status_filter == 'URGENT' %}active{% endif %}" style="border-color: #fca5a5; color: #dc2626; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+          <span>Urgent Priority ({{ urgent_count }})</span>
+        </a>
+        <a href="?status=PENDING&q={{ query }}&emgs={{ emgs_filter }}" class="pill-tab {% if status_filter == 'PENDING' %}active{% endif %}">
+          Pending ({{ pending_count }})
+        </a>
+        <a href="?status=COMPLETED&q={{ query }}&emgs={{ emgs_filter }}" class="pill-tab {% if status_filter == 'COMPLETED' %}active{% endif %}">
+          Completed ({{ completed_count }})
+        </a>
+      </div>
+
+      <!-- EMGS Progress Filter Pills -->
+      <div class="pill-tabs">
+        <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase;">EMGS:</span>
+        <a href="?emgs=ALL&status={{ status_filter }}&q={{ query }}" class="pill-tab {% if emgs_filter == 'ALL' %}active{% endif %}" style="padding: 4px 10px; font-size: 0.75rem;">
+          EMGS (All)
+        </a>
+        <a href="?emgs=15%&status={{ status_filter }}&q={{ query }}" class="pill-tab {% if emgs_filter == '15%' %}active{% endif %}" style="padding: 4px 10px; font-size: 0.75rem;">
+          15%
+        </a>
+        <a href="?emgs=35%&status={{ status_filter }}&q={{ query }}" class="pill-tab {% if emgs_filter == '35%' %}active{% endif %}" style="padding: 4px 10px; font-size: 0.75rem;">
+          35%
+        </a>
+        <a href="?emgs=70%&status={{ status_filter }}&q={{ query }}" class="pill-tab {% if emgs_filter == '70%' %}active{% endif %}" style="padding: 4px 10px; font-size: 0.75rem;">
+          70%
+        </a>
+        <a href="?emgs=100%&status={{ status_filter }}&q={{ query }}" class="pill-tab {% if emgs_filter == '100%' %}active{% endif %}" style="padding: 4px 10px; font-size: 0.75rem;">
+          100% (VAL)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tickets Table -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ticket / Student</th>
+            <th>Passport & Contact</th>
+            <th>University & Program</th>
+            <th>Intake</th>
+            <th>Registration Status</th>
+            <th>Priority & Staff Urgent Note</th>
+            <th>EMGS</th>
+            <th>Marketing Agent</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in page_obj %}
+          <tr style="{% if ticket.is_urgent %}background-color: #fffafa; border-left: 3px solid var(--status-danger);{% endif %}">
+            <!-- Ticket / Student -->
+            <td>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                {% if ticket.is_urgent %}
+                <span title="Urgent Fast-Track" style="color: var(--status-danger); display: inline-flex;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                </span>
+                {% endif %}
+                <div>
+                  <a href="{% url 'registrations:ticket_detail' ticket.pk %}" style="font-weight: 700; color: var(--primary); font-size: 0.95rem;">
+                    #{{ ticket.ticket_id }}
+                  </a>
+                  <div style="font-weight: 600; color: var(--text-main);">
+                    {{ ticket.student.full_name }}
+                  </div>
+                  <span style="font-size: 0.75rem; color: var(--text-light);">{{ ticket.student.student_id }}</span>
+                </div>
+              </div>
+            </td>
+
+            <!-- Passport & Contact -->
+            <td>
+              <div style="font-size: 0.85rem; font-weight: 600;">
+                {{ ticket.student.passport_number|default:'-' }}
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">{{ ticket.student.phone }}</div>
+              <div style="font-size: 0.72rem; color: var(--text-light);">{{ ticket.student.nationality }}</div>
+            </td>
+
+            <!-- University & Program -->
+            <td>
+              <div style="font-weight: 600; font-size: 0.88rem; color: var(--text-main);">
+                {{ ticket.university.name|truncatechars:32 }}
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">
+                {{ ticket.program.name|truncatechars:32 }}
+              </div>
+            </td>
+
+            <!-- Intake -->
+            <td>
+              <span style="font-size: 0.85rem; font-weight: 500;">{{ ticket.intake }}</span>
+            </td>
+
+            <!-- Registration Status -->
+            <td>
+              <span class="badge {{ ticket.registration_status_badge.0 }}">
+                {{ ticket.registration_status_badge.1 }}
+              </span>
+            </td>
+
+            <!-- Priority & Staff Urgent Note -->
+            <td>
+              {% if ticket.is_urgent %}
+              <div>
+                <span class="badge badge-danger" style="font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                  <span>URGENT</span>
+                </span>
+                {% if ticket.urgent_reason %}
+                <div style="font-size: 0.76rem; color: #991b1b; margin-top: 3px; max-width: 220px; font-weight: 500;">
+                  "{{ ticket.urgent_reason|truncatechars:50 }}"
+                </div>
+                {% endif %}
+              </div>
+              {% else %}
+              <span class="badge badge-gray" style="font-size: 0.75rem;">Normal</span>
+              {% endif %}
+            </td>
+
+            <!-- EMGS -->
+            <td>
+              <span class="badge badge-info" style="font-size: 0.75rem;">{{ ticket.emgs_progress }}</span>
+            </td>
+
+            <!-- Agent -->
+            <td>
+              <span style="font-size: 0.85rem; font-weight: 500;">
+                {{ ticket.marketing_employee.display_name|default:'Unassigned' }}
+              </span>
+            </td>
+
+            <!-- Actions -->
+            <td>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <a href="{% url 'registrations:ticket_detail' ticket.pk %}" class="btn btn-secondary btn-sm" title="View Ticket & Process Timeline">
+                  Manage &rarr;
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-muted);">
+              <div style="font-weight: 600; font-size: 1.05rem; margin-bottom: 4px;">No Student Registration Tickets Found</div>
+              <p style="font-size: 0.85rem; margin-bottom: 16px;">Try adjusting your filter criteria or create a new student ticket.</p>
+              <a href="{% url 'registrations:ticket_create' %}" class="btn btn-primary btn-sm">
+                + Create Student Ticket
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-wrapper">
+      <div style="font-size: 0.82rem; color: var(--text-muted);">
+        Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} total tickets)
+      </div>
+      <div class="pagination-pages">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&status={{ status_filter }}&emgs={{ emgs_filter }}" class="page-link">&laquo; Prev</a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+          <span class="page-link active">{{ num }}</span>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+          <a href="?page={{ num }}&q={{ query }}&status={{ status_filter }}&emgs={{ emgs_filter }}" class="page-link">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&status={{ status_filter }}&emgs={{ emgs_filter }}" class="page-link">Next &raquo;</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

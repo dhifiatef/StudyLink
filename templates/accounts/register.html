@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account — Study Link Platform{% endblock %}
+
+{% block auth_content %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at top, #eff6ff 0%, #f8fafc 100%); padding: 30px 20px;">
+  
+  <div style="width: 100%; max-width: 480px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 24px; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.07), 0 0 1px rgba(0,0,0,0.1); padding: 40px 36px; text-align: center;">
+    
+    <!-- Crisp High-Res Logo -->
+    <div style="margin-bottom: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+      <div style="width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #ffffff; box-shadow: 0 4px 14px rgba(0,0,0,0.06); padding: 6px; margin-bottom: 12px;">
+        <img src="{% static 'images/logo.png' %}" alt="Study Link Logo" style="width: 100%; height: 100%; object-fit: contain; image-rendering: -webkit-optimize-contrast;">
+      </div>
+      <h2 style="font-size: 1.35rem; font-weight: 800; color: #0f172a;">Create Account</h2>
+      <p style="font-size: 0.72rem; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase;">STUDY LINK AGENCY SDN. BHD.</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}" style="text-align: left; padding: 12px 14px; font-size: 0.85rem; border-radius: 12px; margin-bottom: 18px;">
+        {{ message }}
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'accounts:register' %}" style="text-align: left;" id="registrationForm">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger" style="padding: 12px 14px; font-size: 0.85rem; border-radius: 12px; margin-bottom: 18px;">
+        {{ form.non_field_errors.0 }}
+      </div>
+      {% endif %}
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #475569; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+          USERNAME *
+        </label>
+        <input type="text" name="username" required id="id_username" value="{{ form.username.value|default:'' }}"
+               class="form-input" placeholder="Choose a username" 
+               style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; width: 100%;">
+        {% if form.username.errors %}<div style="color: var(--status-danger, #dc2626); font-size: 0.78rem; margin-top: 4px;">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #475569; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+            FIRST NAME *
+          </label>
+          <input type="text" name="first_name" required id="id_first_name" value="{{ form.first_name.value|default:'' }}"
+                 class="form-input" placeholder="First name"
+                 style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; width: 100%;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #475569; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+            LAST NAME *
+          </label>
+          <input type="text" name="last_name" required id="id_last_name" value="{{ form.last_name.value|default:'' }}"
+                 class="form-input" placeholder="Last name"
+                 style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; width: 100%;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #475569; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+          EMAIL ADDRESS *
+        </label>
+        <input type="email" name="email" required id="id_email" value="{{ form.email.value|default:'' }}"
+               class="form-input" placeholder="yourname@studylink.com"
+               style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; width: 100%;">
+        {% if form.email.errors %}<div style="color: var(--status-danger, #dc2626); font-size: 0.78rem; margin-top: 4px;">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #475569; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+            ROLE *
+          </label>
+          <select name="role" id="id_role" class="form-select" style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; width: 100%;">
+            <option value="MARKETING_EMPLOYEE" {% if form.role.value == 'MARKETING_EMPLOYEE' %}selected{% endif %}>Marketing Employee</option>
+            <option value="REGISTRATION_STAFF" {% if form.role.value == 'REGISTRATION_STAFF' %}selected{% endif %}>Registration Staff</option>
+            <option value="MANAGER" {% if form.role.value == 'MANAGER' %}selected{% endif %}>Manager (Requires Secret Code)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #475569; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+            PHONE NUMBER
+          </label>
+          <input type="text" name="phone" id="id_phone" value="{{ form.phone.value|default:'' }}"
+                 class="form-input" placeholder="+60 12-345 6789"
+                 style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; width: 100%;">
+        </div>
+      </div>
+
+      <!-- 2. Dynamic Admin Secret Code Field (Only visible when Manager is selected) -->
+      <div id="adminSecretCodeGroup" style="margin-bottom: 16px; display: none; background: #fff1f2; border: 1px solid #fecdd3; padding: 14px 16px; border-radius: 14px;">
+        <label for="id_admin_secret_code" style="display: block; font-size: 0.74rem; font-weight: 800; color: #9f1239; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+          ADMIN SECRET CODE *
+        </label>
+        <input type="password" name="admin_secret_code" id="id_admin_secret_code"
+               class="form-input" placeholder="Enter Admin / Manager Secret Code"
+               style="background-color: #ffffff; border: 1px solid #f43f5e; border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; width: 100%;">
+        <div style="font-size: 0.75rem; color: #be123c; margin-top: 5px;">
+          A valid Admin Invite Secret Code is required to create a Manager account.
+        </div>
+        {% if form.admin_secret_code.errors %}
+          <div style="color: #dc2626; font-size: 0.8rem; font-weight: 700; margin-top: 6px;">
+            {{ form.admin_secret_code.errors.0 }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #475569; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+          PASSWORD *
+        </label>
+        <input type="password" name="password" required id="id_password"
+               class="form-input" placeholder="Create password (min 6 chars)"
+               style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; width: 100%;">
+        {% if form.password.errors %}<div style="color: var(--status-danger, #dc2626); font-size: 0.78rem; margin-top: 4px;">{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #475569; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
+          CONFIRM PASSWORD *
+        </label>
+        <input type="password" name="confirm_password" required id="id_confirm_password"
+               class="form-input" placeholder="Confirm your password"
+               style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; width: 100%;">
+        {% if form.confirm_password.errors %}<div style="color: var(--status-danger, #dc2626); font-size: 0.78rem; margin-top: 4px;">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 14px; font-weight: 700; background-color: #3b82f6; color: #ffffff; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35); transition: all 0.2s ease; margin-bottom: 14px;">
+        Create Account & Sign In
+      </button>
+
+      <div style="text-align: center; font-size: 0.88rem; color: #64748b;">
+        Already registered? 
+        <a href="{% url 'accounts:login' %}" style="color: var(--primary); font-weight: 700;">Back to Sign In &rarr;</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.getElementById('id_role');
+    const secretCodeGroup = document.getElementById('adminSecretCodeGroup');
+    const secretCodeInput = document.getElementById('id_admin_secret_code');
+
+    function toggleAdminSecretCode() {
+      if (roleSelect && roleSelect.value === 'MANAGER') {
+        secretCodeGroup.style.display = 'block';
+        secretCodeInput.setAttribute('required', 'required');
+      } else if (secretCodeGroup) {
+        secretCodeGroup.style.display = 'none';
+        secretCodeInput.removeAttribute('required');
+        secretCodeInput.value = '';
+      }
+    }
+
+    if (roleSelect) {
+      roleSelect.addEventListener('change', toggleAdminSecretCode);
+      // Run once on initial load (in case form reloaded with errors)
+      toggleAdminSecretCode();
+    }
+  });
+</script>
+{% endblock %}

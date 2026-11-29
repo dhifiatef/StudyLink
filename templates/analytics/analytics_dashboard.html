@@ -1,0 +1,1210 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Advanced Analytics & Business Intelligence — Study Link{% endblock %}
+{% block page_title %}Advanced Analytics & Business Intelligence{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Advanced BI Dashboard Styling */
+  .bi-tab-nav {
+    display: flex;
+    gap: 8px;
+    border-bottom: 2px solid var(--border-color, #e2e8f0);
+    margin-bottom: 24px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .bi-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted, #64748b);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .bi-tab-btn:hover {
+    color: var(--primary, #1e3a8a);
+    background: rgba(30, 58, 138, 0.04);
+    border-radius: 6px 6px 0 0;
+  }
+  .bi-tab-btn.active {
+    color: var(--primary, #1e3a8a);
+    border-bottom-color: var(--primary, #1e3a8a);
+    background: rgba(30, 58, 138, 0.06);
+    border-radius: 6px 6px 0 0;
+  }
+  .bi-tab-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+  }
+  
+  .filter-panel {
+    background: #ffffff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto;
+    gap: 14px;
+    align-items: end;
+  }
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .filter-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .filter-group select, .filter-group input {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    background: #f8fafc;
+    color: #1e293b;
+    outline: none;
+  }
+  .filter-group select:focus, .filter-group input:focus {
+    border-color: var(--primary, #1e3a8a);
+    background: #ffffff;
+  }
+
+  .kpi-metric-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  }
+  .kpi-metric-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--primary, #1e3a8a);
+  }
+  .kpi-metric-card.success::before { background: #10b981; }
+  .kpi-metric-card.warning::before { background: #f59e0b; }
+  .kpi-metric-card.danger::before { background: #ef4444; }
+  .kpi-metric-card.info::before { background: #0ea5e9; }
+
+  .kpi-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .kpi-subtext {
+    font-size: 0.78rem;
+    color: var(--text-muted, #64748b);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .funnel-step-bar {
+    position: relative;
+    background: #f1f5f9;
+    border-radius: 8px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    margin-bottom: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  .funnel-step-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: 7px;
+    background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
+    opacity: 0.15;
+    z-index: 1;
+  }
+  .funnel-step-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .badge-critical { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .badge-high { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+  .badge-medium { background: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
+  .badge-low { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+  .export-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .export-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 50;
+    min-width: 200px;
+    padding: 6px 0;
+  }
+  .export-dropdown:hover .export-menu { display: block; }
+  .export-menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    color: #334155;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+  .export-menu a:hover {
+    background: #f8fafc;
+    color: var(--primary, #1e3a8a);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 1440px; margin: 0 auto; padding-bottom: 40px;">
+
+  <!-- Top Title & Export Bar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h1 style="font-size: 1.6rem; font-weight: 800; color: #0f172a; margin: 0;">Business Intelligence & Analytics Hub</h1>
+      <p style="font-size: 0.85rem; color: #64748b; margin: 4px 0 0 0;">
+        Real-time financial performance, funnel bottleneck diagnostics, geographical yield, and academic program insights.
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <a href="{% url 'analytics:dashboard' %}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        Reset Filters
+      </a>
+
+      <!-- CSV Export Dropdown -->
+      <div class="export-dropdown">
+        <button class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Export CSV Report
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="export-menu">
+          <a href="{% url 'analytics:export_csv' 'financial' %}?{{ request.GET.urlencode }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+            Financial & Payout CSV
+          </a>
+          <a href="{% url 'analytics:export_csv' 'funnel' %}?{{ request.GET.urlencode }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            13-Stage Funnel CSV
+          </a>
+          <a href="{% url 'analytics:export_csv' 'demographics' %}?{{ request.GET.urlencode }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Geographical Data CSV
+          </a>
+          <a href="{% url 'analytics:export_csv' 'programs' %}?{{ request.GET.urlencode }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            Academic Majors CSV
+          </a>
+          <a href="{% url 'analytics:export_csv' 'alerts' %}?{{ request.GET.urlencode }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+            Stagnant Alerts CSV
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Dimension Filter Toolbar -->
+  <form method="GET" action="{% url 'analytics:dashboard' %}" class="filter-panel">
+    <input type="hidden" name="tab" id="activeTabInput" value="{{ active_tab }}">
+    <div class="filter-grid">
+      <!-- University -->
+      <div class="filter-group">
+        <label for="id_university">University</label>
+        <select name="university" id="id_university">
+          <option value="">All Universities</option>
+          {% for u in universities %}
+          <option value="{{ u.id }}" {% if filters.university == u.id|stringformat:"i" %}selected{% endif %}>{{ u.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Intake -->
+      <div class="filter-group">
+        <label for="id_intake">Intake Period</label>
+        <select name="intake" id="id_intake">
+          <option value="">All Intakes</option>
+          {% for it in intakes %}
+          <option value="{{ it }}" {% if filters.intake == it %}selected{% endif %}>{{ it }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Consultant -->
+      <div class="filter-group">
+        <label for="id_consultant">Consultant</label>
+        <select name="consultant" id="id_consultant">
+          <option value="">All Consultants</option>
+          {% for c in consultants %}
+          <option value="{{ c.id }}" {% if filters.consultant == c.id|stringformat:"i" %}selected{% endif %}>{{ c.display_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Nationality -->
+      <div class="filter-group">
+        <label for="id_nationality">Nationality</label>
+        <select name="nationality" id="id_nationality">
+          <option value="">All Nationalities</option>
+          {% for n in nationalities %}
+          <option value="{{ n }}" {% if filters.nationality == n %}selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Degree Level -->
+      <div class="filter-group">
+        <label for="id_degree">Degree Level</label>
+        <select name="degree_level" id="id_degree">
+          <option value="">All Degree Levels</option>
+          <option value="BACHELOR" {% if filters.degree_level == 'BACHELOR' %}selected{% endif %}>Bachelor's Degree</option>
+          <option value="MASTER" {% if filters.degree_level == 'MASTER' %}selected{% endif %}>Master's Degree</option>
+          <option value="PHD" {% if filters.degree_level == 'PHD' %}selected{% endif %}>PhD / Doctorate</option>
+          <option value="LANGUAGE_PROGRAM" {% if filters.degree_level == 'LANGUAGE_PROGRAM' %}selected{% endif %}>Language Program</option>
+          <option value="DIPLOMA" {% if filters.degree_level == 'DIPLOMA' %}selected{% endif %}>Diploma / Foundation</option>
+        </select>
+      </div>
+
+      <!-- Submit Filter -->
+      <div style="display: flex; gap: 8px;">
+        <button type="submit" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">Apply Filters</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Interactive BI Tabs (Clean 5-Tab Navigation) -->
+  <div class="bi-tab-nav">
+    <button class="bi-tab-btn {% if active_tab == 'financial' %}active{% endif %}" onclick="switchBiTab('financial')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+      Financial & Payout BI
+    </button>
+    <button class="bi-tab-btn {% if active_tab == 'funnel' %}active{% endif %}" onclick="switchBiTab('funnel')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      13-Stage Funnel & Bottlenecks
+    </button>
+    <button class="bi-tab-btn {% if active_tab == 'demographics' %}active{% endif %}" onclick="switchBiTab('demographics')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Geographical & Demographics
+    </button>
+    <button class="bi-tab-btn {% if active_tab == 'programs' %}active{% endif %}" onclick="switchBiTab('programs')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      Academic Majors & Programs
+    </button>
+    <button class="bi-tab-btn {% if active_tab == 'alerts' %}active{% endif %}" onclick="switchBiTab('alerts')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+      Stagnant Alerts Center
+      {% if alert_data.critical_count > 0 %}
+      <span class="badge badge-critical" style="font-size: 0.7rem; padding: 2px 6px;">{{ alert_data.critical_count }} Urgent</span>
+      {% endif %}
+    </button>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- TAB 1: FINANCIAL & COMMISSION BI -->
+  <!-- ================================================================= -->
+  <div id="tab-financial" class="bi-tab-pane" style="display: {% if active_tab == 'financial' %}block{% else %}none{% endif %};">
+    
+    <!-- KPI Row -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px;">
+      <div class="kpi-metric-card info">
+        <div class="kpi-label">Average Payout Duration</div>
+        <div class="kpi-value">{{ financial_data.payout_analytics.overall_average_payout_days }} <span style="font-size: 1rem; font-weight: 500;">Days</span></div>
+        <div class="kpi-subtext">Median: {{ financial_data.payout_analytics.median_payout_days }} days post-registration</div>
+      </div>
+
+      <div class="kpi-metric-card success">
+        <div class="kpi-label">Received Commission</div>
+        <div class="kpi-value">${{ financial_data.loss_analytics.total_received_revenue|floatformat:2|intcomma }}</div>
+        <div class="kpi-subtext">{{ financial_data.payout_analytics.paid_commissions_count }} verified payouts collected</div>
+      </div>
+
+      <div class="kpi-metric-card warning">
+        <div class="kpi-label">Pending / Pipeline Revenue</div>
+        <div class="kpi-value">${{ financial_data.payout_analytics.pending_revenue_amount|floatformat:2|intcomma }}</div>
+        <div class="kpi-subtext">{{ financial_data.payout_analytics.pending_commissions_count }} pending university settlements</div>
+      </div>
+
+      <div class="kpi-metric-card danger">
+        <div class="kpi-label">Identified Revenue Loss</div>
+        <div class="kpi-value">${{ financial_data.loss_analytics.total_lost_revenue|floatformat:2|intcomma }}</div>
+        <div class="kpi-subtext">{{ financial_data.loss_analytics.overall_loss_rate_percentage }}% loss rate ({{ financial_data.loss_analytics.total_lost_count }} drop-offs)</div>
+      </div>
+    </div>
+
+    <!-- Financial Visual Charts -->
+    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; margin-bottom: 24px;">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">University Payout Speed & Revenue Overview</h3>
+        </div>
+        <div style="position: relative; height: 320px;">
+          <canvas id="uniPayoutSpeedChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Revenue Loss Distribution by Reason</h3>
+        </div>
+        <div style="position: relative; height: 320px;">
+          <canvas id="revenueLossReasonChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- University Commission Payout Speed Leaderboard Table -->
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-header">
+        <h3 class="card-title">University Payout Performance (Fastest vs Slowest)</h3>
+        <span class="badge badge-info">{{ financial_data.payout_analytics.universities|length }} Universities Tracked</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>University</th>
+              <th>Location</th>
+              <th>Avg Payout Time</th>
+              <th>Total Commissions</th>
+              <th>Paid Count</th>
+              <th>Overdue Count</th>
+              <th>Collected Revenue</th>
+              <th>Pending Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for uni in financial_data.payout_analytics.universities %}
+            <tr>
+              <td style="font-weight: 700; color: #1e293b;">{{ uni.university_name }}</td>
+              <td>{{ uni.city }}, {{ uni.country }}</td>
+              <td>
+                <span class="badge {% if uni.average_payout_days <= 30 %}badge-success{% elif uni.average_payout_days <= 45 %}badge-warning{% else %}badge-danger{% endif %}" style="font-weight: 700;">
+                  {{ uni.average_payout_days }} Days
+                </span>
+              </td>
+              <td><strong>{{ uni.total_commissions }}</strong></td>
+              <td><span style="color: #16a34a; font-weight: 600;">{{ uni.paid_commissions }}</span></td>
+              <td>
+                {% if uni.overdue_commissions > 0 %}
+                <span class="badge badge-danger">{{ uni.overdue_commissions }} Overdue</span>
+                {% else %}
+                <span style="color: #64748b;">0</span>
+                {% endif %}
+              </td>
+              <td style="font-weight: 700; color: #16a34a;">${{ uni.total_revenue|floatformat:2|intcomma }}</td>
+              <td style="font-weight: 600; color: #f59e0b;">${{ uni.pending_revenue|floatformat:2|intcomma }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" style="text-align: center; color: #94a3b8; padding: 24px;">No university commission records found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Overdue Unpaid Commissions Alert Table -->
+    {% if financial_data.payout_analytics.overdue_list %}
+    <div class="card">
+      <div class="card-header" style="background: #fef2f2; border-bottom: 1px solid #fecaca;">
+        <h3 class="card-title" style="color: #991b1b;">Overdue Commission Invoices Requiring Follow-up</h3>
+        <span class="badge badge-danger">{{ financial_data.payout_analytics.overdue_list|length }} Action Required</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Student Name</th>
+              <th>University</th>
+              <th>Expected Date</th>
+              <th>Days Overdue</th>
+              <th>Amount ($)</th>
+              <th>Consultant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in financial_data.payout_analytics.overdue_list %}
+            <tr>
+              <td style="font-weight: 700;">{{ item.ticket_id }}</td>
+              <td>{{ item.student_name }}</td>
+              <td>{{ item.university_name }}</td>
+              <td>{{ item.expected_date }}</td>
+              <td><span class="badge badge-danger">{{ item.days_overdue }} Days Late</span></td>
+              <td style="font-weight: 800; color: #dc2626;">${{ item.amount|floatformat:2|intcomma }}</td>
+              <td>{{ item.consultant }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- TAB 2: 13-STAGE FUNNEL & BOTTLENECK DIAGNOSTICS -->
+  <!-- ================================================================= -->
+  <div id="tab-funnel" class="bi-tab-pane" style="display: {% if active_tab == 'funnel' %}block{% else %}none{% endif %};">
+    
+    <!-- Funnel KPI Header -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px;">
+      <div class="kpi-metric-card info">
+        <div class="kpi-label">Total Pipeline Applicants</div>
+        <div class="kpi-value">{{ funnel_data.total_applicants }}</div>
+        <div class="kpi-subtext">100% Top of Funnel Volume</div>
+      </div>
+
+      <div class="kpi-metric-card success">
+        <div class="kpi-label">Final Registered Students</div>
+        <div class="kpi-value">{{ funnel_data.final_registered }}</div>
+        <div class="kpi-subtext">{{ funnel_data.overall_funnel_conversion_rate }}% Overall Conversion Rate</div>
+      </div>
+
+      <div class="kpi-metric-card danger">
+        <div class="kpi-label">Total Lost / Dropped</div>
+        <div class="kpi-value">{{ funnel_data.total_lost_students }}</div>
+        <div class="kpi-subtext">Drop-off across all milestones</div>
+      </div>
+
+      <div class="kpi-metric-card warning">
+        <div class="kpi-label">Identified Bottlenecks</div>
+        <div class="kpi-value">{{ funnel_data.bottlenecks|length }}</div>
+        <div class="kpi-subtext">{{ funnel_data.critical_bottleneck_count }} critical stages exceeding SLA</div>
+      </div>
+    </div>
+
+    <!-- Visual Chart for Funnel -->
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-header">
+        <h3 class="card-title">13-Stage Conversion & Volume Funnel</h3>
+        <span class="badge badge-info">Stage 1 through 13 Progression</span>
+      </div>
+      <div style="position: relative; height: 360px;">
+        <canvas id="funnelStagesChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Bottleneck Detection Warning Banner & Action Center -->
+    {% if funnel_data.bottlenecks %}
+    <div class="card" style="margin-bottom: 24px; border-left: 4px solid #ef4444;">
+      <div class="card-header">
+        <h3 class="card-title" style="color: #991b1b;">Operational Bottleneck Detection & SLA Delays</h3>
+        <span class="badge badge-danger">Immediate Optimization Targets</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Funnel Stage</th>
+              <th>Primary Issue</th>
+              <th>Drop-off Rate</th>
+              <th>Students Dropped</th>
+              <th>Avg Duration</th>
+              <th>Target SLA</th>
+              <th>Severity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in funnel_data.bottlenecks %}
+            <tr>
+              <td style="font-weight: 700;">{{ b.stage_name }}</td>
+              <td>{{ b.primary_issue }}</td>
+              <td><span style="font-weight: 700; color: #dc2626;">{{ b.drop_off_rate }}%</span></td>
+              <td><strong>{{ b.drop_off_count }} Students</strong></td>
+              <td>{{ b.avg_duration }} Days</td>
+              <td>{{ b.sla_days }} Days ({% if b.delay_vs_sla > 0 %}+{{ b.delay_vs_sla }}d delay{% else %}Within SLA{% endif %})</td>
+              <td>
+                <span class="badge {% if b.severity == 'HIGH' %}badge-critical{% else %}badge-medium{% endif %}">
+                  {{ b.severity }} SEVERITY
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Detailed 13 Stage Breakdown Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Complete 13-Stage Metric Matrix</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Stage Name</th>
+              <th>Active / Reached</th>
+              <th>Step Conversion</th>
+              <th>Drop-off Count</th>
+              <th>Drop-off %</th>
+              <th>Avg Processing Time</th>
+              <th>SLA Benchmark</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in funnel_data.stages %}
+            <tr>
+              <td><strong>{{ s.stage_order }}</strong></td>
+              <td style="font-weight: 600;">{{ s.stage_name }}</td>
+              <td><span class="badge badge-info" style="font-weight: 700;">{{ s.count }}</span></td>
+              <td style="color: #16a34a; font-weight: 700;">{{ s.conversion_rate }}%</td>
+              <td><span style="color: #dc2626;">{{ s.drop_off_count }}</span></td>
+              <td><span style="color: #dc2626; font-weight: 600;">{{ s.drop_off_rate }}%</span></td>
+              <td>{{ s.average_duration_days }} Days (Median: {{ s.median_duration_days }}d)</td>
+              <td>{{ s.sla_days }} Days</td>
+              <td>
+                {% if s.is_bottleneck %}
+                <span class="badge badge-danger">Bottleneck</span>
+                {% else %}
+                <span class="badge badge-success">Healthy</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- TAB 3: GEOGRAPHICAL & DEMOGRAPHIC ANALYTICS -->
+  <!-- ================================================================= -->
+  <div id="tab-demographics" class="bi-tab-pane" style="display: {% if active_tab == 'demographics' %}block{% else %}none{% endif %};">
+    
+    <!-- KPI Row -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px;">
+      <div class="kpi-metric-card info">
+        <div class="kpi-label">Origin Countries</div>
+        <div class="kpi-value">{{ demographic_data.total_countries_count }}</div>
+        <div class="kpi-subtext">Global recruitment reach</div>
+      </div>
+
+      <div class="kpi-metric-card success">
+        <div class="kpi-label">Total International Revenue</div>
+        <div class="kpi-value">${{ demographic_data.total_revenue|floatformat:2|intcomma }}</div>
+        <div class="kpi-subtext">${{ demographic_data.total_registrations }} total registered applicants</div>
+      </div>
+
+      <div class="kpi-metric-card warning">
+        <div class="kpi-label">Top Region by Demand</div>
+        <div class="kpi-value" style="font-size: 1.4rem;">
+          {{ demographic_data.regions.0.region|default:'Middle East' }}
+        </div>
+        <div class="kpi-subtext">{{ demographic_data.regions.0.total_applications|default:0 }} applications ({{ demographic_data.regions.0.conversion_rate|default:0 }}% conv)</div>
+      </div>
+
+      <div class="kpi-metric-card success">
+        <div class="kpi-label">High-Yield Star Markets</div>
+        <div class="kpi-value">{{ demographic_data.high_yield_markets|length }}</div>
+        <div class="kpi-subtext">&gt;40% registration conversion rate</div>
+      </div>
+    </div>
+
+    <!-- Visual Charts: Top Countries & Regional Distribution -->
+    <div style="display: grid; grid-template-columns: 1.6fr 1.2fr; gap: 24px; margin-bottom: 24px;">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Top 10 Nationalities by Applications & Registrations</h3>
+        </div>
+        <div style="position: relative; height: 320px;">
+          <canvas id="demographicsCountryChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Regional Application & Revenue Distribution</h3>
+        </div>
+        <div style="position: relative; height: 320px;">
+          <canvas id="demographicsRegionChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country Breakdown Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Country Demographic Performance & Visa Approval Rates</h3>
+        <span class="badge badge-info">Ranked by Application Volume</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Country / Nationality</th>
+              <th>Geographic Region</th>
+              <th>Total Applications</th>
+              <th>Registered</th>
+              <th>Registration Rate</th>
+              <th>EMGS Approval</th>
+              <th>Visa Approval</th>
+              <th>Revenue Generated</th>
+              <th>Avg Rev / Student</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in demographic_data.countries %}
+            <tr>
+              <td style="font-weight: 700; color: #1e293b;">{{ c.nationality }}</td>
+              <td><span class="badge badge-info">{{ c.region }}</span></td>
+              <td><strong>{{ c.total_applications }}</strong></td>
+              <td><span class="badge badge-success" style="font-weight: 700;">{{ c.registered_count }}</span></td>
+              <td style="font-weight: 700; color: #16a34a;">{{ c.registration_rate }}%</td>
+              <td>{{ c.emgs_approval_rate }}%</td>
+              <td>{{ c.visa_approval_rate }}%</td>
+              <td style="font-weight: 800; color: #16a34a;">${{ c.received_revenue|floatformat:2|intcomma }}</td>
+              <td style="font-weight: 600; color: #64748b;">${{ c.avg_revenue_per_student|floatformat:2|intcomma }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" style="text-align: center; color: #94a3b8; padding: 24px;">No demographic student data found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- TAB 4: ACADEMIC PROGRAMS & MAJORS INTELLIGENCE -->
+  <!-- ================================================================= -->
+  <div id="tab-programs" class="bi-tab-pane" style="display: {% if active_tab == 'programs' %}block{% else %}none{% endif %};">
+    
+    <!-- Degree Level Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px;">
+      {% for deg in program_data.degree_distribution %}
+      <div class="kpi-metric-card {% if deg.degree_code == 'BACHELOR' %}info{% elif deg.degree_code == 'MASTER' %}success{% elif deg.degree_code == 'PHD' %}warning{% else %}info{% endif %}">
+        <div class="kpi-label">{{ deg.degree_name }}</div>
+        <div class="kpi-value">{{ deg.total_applications }} <span style="font-size: 0.9rem; color: #64748b; font-weight: 500;">Apps</span></div>
+        <div class="kpi-subtext">{{ deg.registered_count }} Registered ({{ deg.conversion_rate }}% conv) · ${{ deg.estimated_revenue|floatformat:0|intcomma }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Visual Charts: Degree Share & Top Majors -->
+    <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; margin-bottom: 24px;">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Degree Level Distribution</h3>
+        </div>
+        <div style="position: relative; height: 320px;">
+          <canvas id="degreeDistributionChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Top Academic Majors by Demand & Revenue</h3>
+        </div>
+        <div style="position: relative; height: 320px;">
+          <canvas id="programDemandChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Program Performance Matrix Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Academic Major Demand & Conversion Matrix</h3>
+        <span class="badge badge-info">{{ program_data.programs|length }} Programs Tracked</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Program / Major</th>
+              <th>Degree Level</th>
+              <th>University</th>
+              <th>Total Applications</th>
+              <th>Registered</th>
+              <th>Conversion Rate</th>
+              <th>Generated Revenue</th>
+              <th>Lost Revenue</th>
+              <th>Performance Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prog in program_data.programs %}
+            <tr>
+              <td style="font-weight: 700; color: #1e293b;">{{ prog.program_name }}</td>
+              <td><span class="badge badge-info">{{ prog.degree_level }}</span></td>
+              <td>{{ prog.university_name }}</td>
+              <td><strong>{{ prog.total_applications }}</strong></td>
+              <td><span class="badge badge-success" style="font-weight: 700;">{{ prog.registered_count }}</span></td>
+              <td style="font-weight: 700; color: #16a34a;">{{ prog.conversion_rate }}%</td>
+              <td style="font-weight: 800; color: #16a34a;">${{ prog.total_revenue|floatformat:2|intcomma }}</td>
+              <td style="font-weight: 600; color: #dc2626;">${{ prog.lost_revenue|floatformat:2|intcomma }}</td>
+              <td>
+                {% if prog.health_tag == 'HIGH_PERFORMING' %}
+                <span class="badge badge-success">{{ prog.health_label }}</span>
+                {% elif prog.health_tag == 'AT_RISK' %}
+                <span class="badge badge-danger">{{ prog.health_label }}</span>
+                {% else %}
+                <span class="badge badge-info">{{ prog.health_label }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" style="text-align: center; color: #94a3b8; padding: 24px;">No academic program data available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- TAB 5: INTELLIGENT STAGNANT TICKET ALERTS CENTER -->
+  <!-- ================================================================= -->
+  <div id="tab-alerts" class="bi-tab-pane" style="display: {% if active_tab == 'alerts' %}block{% else %}none{% endif %};">
+    
+    <!-- Severity Summary KPI Row -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 24px;">
+      <div class="kpi-metric-card danger">
+        <div class="kpi-label">Critical Alerts</div>
+        <div class="kpi-value" style="color: #991b1b;">{{ alert_data.critical_count }}</div>
+        <div class="kpi-subtext">&gt;21 days dormant or urgent</div>
+      </div>
+
+      <div class="kpi-metric-card warning">
+        <div class="kpi-label">High Priority</div>
+        <div class="kpi-value" style="color: #c2410c;">{{ alert_data.high_count }}</div>
+        <div class="kpi-subtext">&gt;14 days inactive</div>
+      </div>
+
+      <div class="kpi-metric-card info">
+        <div class="kpi-label">Medium Priority</div>
+        <div class="kpi-value" style="color: #0369a1;">{{ alert_data.medium_count }}</div>
+        <div class="kpi-subtext">&gt;7 days inactive</div>
+      </div>
+
+      <div class="kpi-metric-card">
+        <div class="kpi-label">Total Stagnant Pipeline</div>
+        <div class="kpi-value">{{ alert_data.total_alerts }}</div>
+        <div class="kpi-subtext">Tickets requiring staff action</div>
+      </div>
+    </div>
+
+    <!-- Stagnant Alerts Table with Recommended Actions -->
+    <div class="card">
+      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 class="card-title">Stagnant Ticket Action Center</h3>
+          <span style="font-size: 0.8rem; color: #64748b;">Intelligent SLA breach monitoring and automated intervention guidance</span>
+        </div>
+        <span class="badge badge-danger">{{ alert_data.alerts|length }} Total Active Alerts</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Student & Program</th>
+              <th>University</th>
+              <th>Assigned Consultant</th>
+              <th>Stage</th>
+              <th>Days Inactive</th>
+              <th>Priority</th>
+              <th>Trigger Reason & Recommended Action</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in alert_data.alerts %}
+            <tr>
+              <td>
+                <a href="{% url 'registrations:ticket_detail' a.ticket_pk %}" style="font-weight: 700; color: var(--primary, #1e3a8a);">
+                  {{ a.ticket_id }}
+                </a>
+              </td>
+              <td>
+                <div style="font-weight: 700; color: #1e293b;">{{ a.student_name }}</div>
+                <div style="font-size: 0.75rem; color: #64748b;">{{ a.program_name }} ({{ a.student_nationality }})</div>
+              </td>
+              <td style="font-weight: 600;">{{ a.university_name }}</td>
+              <td>
+                <span class="badge badge-info">{{ a.consultant_name }}</span>
+              </td>
+              <td><span class="badge badge-warning">{{ a.current_stage }}</span></td>
+              <td>
+                <span style="font-weight: 800; font-size: 0.95rem; color: {% if a.days_inactive >= 21 %}#dc2626{% elif a.days_inactive >= 14 %}#ea580c{% else %}#ca8a04{% endif %};">
+                  {{ a.days_inactive }} Days
+                </span>
+              </td>
+              <td>
+                {% if a.priority == 'CRITICAL' %}
+                <span class="badge badge-critical" style="font-weight: 700;">CRITICAL</span>
+                {% elif a.priority == 'HIGH' %}
+                <span class="badge badge-high" style="font-weight: 700;">HIGH</span>
+                {% elif a.priority == 'MEDIUM' %}
+                <span class="badge badge-medium">MEDIUM</span>
+                {% else %}
+                <span class="badge badge-low">LOW</span>
+                {% endif %}
+              </td>
+              <td style="max-width: 340px;">
+                <div style="font-size: 0.8rem; font-weight: 600; color: #991b1b; margin-bottom: 3px;">
+                  {{ a.trigger_reason }}
+                </div>
+                <div style="font-size: 0.75rem; color: #475569; background: #f8fafc; padding: 4px 8px; border-radius: 4px; border-left: 2px solid #3b82f6;">
+                  <strong>Action:</strong> {{ a.recommended_action }}
+                </div>
+              </td>
+              <td>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <a href="{% url 'registrations:ticket_detail' a.ticket_pk %}" class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; text-align: center;">
+                    View Ticket
+                  </a>
+                  <a href="{% url 'analytics:resolve_alert' a.ticket_pk %}" class="btn btn-primary" style="padding: 4px 8px; font-size: 0.75rem; text-align: center; background: #16a34a; border-color: #16a34a;">
+                    Resolve
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" style="text-align: center; color: #16a34a; font-weight: 600; padding: 28px;">All tickets are active and within SLA benchmarks. No dormant alerts!</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- JSON Data Payloads for Chart.js Rendering -->
+<script>
+  const BI_DATA = {
+    financial: {{ financial_json|safe }},
+    funnel: {{ funnel_json|safe }},
+    demographic: {{ demographic_json|safe }},
+    program: {{ program_json|safe }},
+  };
+
+  function switchBiTab(tabId) {
+    // Hide all panes
+    document.querySelectorAll('.bi-tab-pane').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.bi-tab-btn').forEach(el => el.classList.remove('active'));
+
+    // Show target pane
+    const target = document.getElementById('tab-' + tabId);
+    if (target) {
+      target.style.display = 'block';
+    }
+
+    // Update active button
+    event.currentTarget.classList.add('active');
+    document.getElementById('activeTabInput').value = tabId;
+
+    // Trigger chart renders for newly visible tab
+    initBiCharts();
+  }
+
+  // Chart instances container to allow clean redraws
+  let charts = {};
+
+  function initBiCharts() {
+    // 1. Tab 1: Financial & Payout Charts
+    const uniPayoutCanvas = document.getElementById('uniPayoutSpeedChart');
+    if (uniPayoutCanvas && !charts.uniPayout) {
+      const unis = BI_DATA.financial.payout_analytics.universities || [];
+      const uniNames = unis.slice(0, 8).map(u => u.university_name);
+      const avgDays = unis.slice(0, 8).map(u => u.average_payout_days);
+      const revs = unis.slice(0, 8).map(u => u.total_revenue);
+
+      charts.uniPayout = new Chart(uniPayoutCanvas, {
+        type: 'bar',
+        data: {
+          labels: uniNames.length ? uniNames : ['Asia Pacific Uni', 'Taylor’s Uni', 'Sunway Uni', 'UCSI', 'INTI'],
+          datasets: [
+            {
+              label: 'Avg Payout Days',
+              data: avgDays.length ? avgDays : [32, 45, 28, 52, 38],
+              backgroundColor: '#3b82f6',
+              yAxisID: 'yDays',
+              borderRadius: 6,
+            },
+            {
+              label: 'Received Revenue ($)',
+              data: revs.length ? revs : [4200, 3100, 5600, 2400, 3800],
+              type: 'line',
+              borderColor: '#10b981',
+              backgroundColor: '#10b981',
+              borderWidth: 3,
+              pointRadius: 4,
+              yAxisID: 'yRev',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            yDays: { type: 'linear', position: 'left', title: { display: true, text: 'Payout Days' }, min: 0 },
+            yRev: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Revenue ($)' }, min: 0 }
+          }
+        }
+      });
+    }
+
+    const lossCanvas = document.getElementById('revenueLossReasonChart');
+    if (lossCanvas && !charts.loss) {
+      const breakdown = BI_DATA.financial.loss_analytics.loss_by_reason || [];
+      const labels = breakdown.map(b => b.reason_display);
+      const data = breakdown.map(b => b.lost_revenue);
+
+      charts.loss = new Chart(lossCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Visa / EMGS Rejection', 'Student Personal Cancellation', 'University Admission Declined', 'Financial / Tuition Inability', 'Other'],
+          datasets: [{
+            data: data.length ? data : [3400, 2100, 1800, 1200, 600],
+            backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#64748b'],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+    }
+
+    // 2. Tab 2: 13-Stage Funnel Chart
+    const funnelCanvas = document.getElementById('funnelStagesChart');
+    if (funnelCanvas && !charts.funnel) {
+      const stages = BI_DATA.funnel.stages || [];
+      const stageNames = stages.map(s => `Stage ${s.stage_order}: ${s.stage_name.split('. ')[1] || s.stage_name}`);
+      const counts = stages.map(s => s.count);
+      const convRates = stages.map(s => s.conversion_rate);
+
+      charts.funnel = new Chart(funnelCanvas, {
+        type: 'bar',
+        data: {
+          labels: stageNames,
+          datasets: [
+            {
+              label: 'Students Reaching Stage',
+              data: counts,
+              backgroundColor: '#1e3a8a',
+              borderRadius: 4,
+              yAxisID: 'yCount',
+            },
+            {
+              label: 'Step Conversion Rate (%)',
+              data: convRates,
+              type: 'line',
+              borderColor: '#f59e0b',
+              backgroundColor: '#f59e0b',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              yAxisID: 'yRate',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: { ticks: { autoSkip: false, maxRotation: 45, minRotation: 30 } },
+            yCount: { type: 'linear', position: 'left', title: { display: true, text: 'Students Count' }, min: 0 },
+            yRate: { type: 'linear', position: 'right', max: 100, min: 0, grid: { drawOnChartArea: false }, title: { display: true, text: 'Conversion %' } }
+          }
+        }
+      });
+    }
+
+    // 3. Tab 3: Demographics Charts
+    const demoCountryCanvas = document.getElementById('demographicsCountryChart');
+    if (demoCountryCanvas && !charts.demoCountry) {
+      const topCountries = BI_DATA.demographic.top_countries || [];
+      const cNames = topCountries.map(c => c.nationality);
+      const cApps = topCountries.map(c => c.total_applications);
+      const cRegs = topCountries.map(c => c.registered_count);
+
+      charts.demoCountry = new Chart(demoCountryCanvas, {
+        type: 'bar',
+        data: {
+          labels: cNames.length ? cNames : ['Algeria', 'Saudi Arabia', 'Egypt', 'Morocco', 'Sudan', 'Kazakhstan', 'Yemen'],
+          datasets: [
+            {
+              label: 'Total Applications',
+              data: cApps.length ? cApps : [18, 14, 12, 10, 8, 7, 5],
+              backgroundColor: '#93c5fd',
+              borderRadius: 4,
+            },
+            {
+              label: 'Registered',
+              data: cRegs.length ? cRegs : [9, 7, 5, 4, 3, 3, 2],
+              backgroundColor: '#10b981',
+              borderRadius: 4,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    const demoRegionCanvas = document.getElementById('demographicsRegionChart');
+    if (demoRegionCanvas && !charts.demoRegion) {
+      const regions = BI_DATA.demographic.regions || [];
+      const rNames = regions.map(r => r.region);
+      const rRevs = regions.map(r => r.total_revenue);
+
+      charts.demoRegion = new Chart(demoRegionCanvas, {
+        type: 'polarArea',
+        data: {
+          labels: rNames.length ? rNames : ['North Africa', 'Middle East', 'Central Asia', 'South Asia', 'Southeast Asia'],
+          datasets: [{
+            data: rRevs.length ? rRevs : [8500, 6200, 3400, 2100, 1500],
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'],
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    // 4. Tab 4: Program Charts
+    const degreeCanvas = document.getElementById('degreeDistributionChart');
+    if (degreeCanvas && !charts.degree) {
+      const degs = BI_DATA.program.degree_distribution || [];
+      const degNames = degs.map(d => d.degree_name);
+      const degApps = degs.map(d => d.total_applications);
+
+      charts.degree = new Chart(degreeCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: degNames.length ? degNames : ["Bachelor's Degree", "Master's Degree", "PhD / Doctorate", "Language Program"],
+          datasets: [{
+            data: degApps.length ? degApps : [45, 25, 15, 15],
+            backgroundColor: ['#1e3a8a', '#3b82f6', '#f59e0b', '#10b981'],
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    const progDemandCanvas = document.getElementById('programDemandChart');
+    if (progDemandCanvas && !charts.progDemand) {
+      const progs = BI_DATA.program.top_programs || [];
+      const pNames = progs.map(p => p.program_name.slice(0, 24));
+      const pRevs = progs.map(p => p.total_revenue);
+      const pLost = progs.map(p => p.lost_revenue);
+
+      charts.progDemand = new Chart(progDemandCanvas, {
+        type: 'bar',
+        data: {
+          labels: pNames.length ? pNames : ['Computer Science', 'Business Admin', 'Software Eng', 'Intl Business', 'Mechanical Eng'],
+          datasets: [
+            {
+              label: 'Revenue Earned ($)',
+              data: pRevs.length ? pRevs : [4500, 3800, 3200, 2800, 2100],
+              backgroundColor: '#10b981',
+              borderRadius: 4,
+            },
+            {
+              label: 'Revenue Lost ($)',
+              data: pLost.length ? pLost : [950, 1200, 800, 1100, 1500],
+              backgroundColor: '#ef4444',
+              borderRadius: 4,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+  }
+
+  // Initialize charts once DOM is ready
+  document.addEventListener('DOMContentLoaded', () => {
+    initBiCharts();
+  });
+</script>
+{% endblock %}

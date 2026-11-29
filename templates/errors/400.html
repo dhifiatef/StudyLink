@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Bad Request (400) — Study Link{% endblock %}
+{% block auth_content %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f8fafc; padding: 20px; text-align: center;">
+  <div style="max-width: 480px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 40px; box-shadow: var(--shadow-lg);">
+    <div style="font-size: 3.5rem; font-weight: 900; color: var(--status-warning); margin-bottom: 8px;">400</div>
+    <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">Bad Request</h2>
+    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 24px;">The request sent to the server was invalid or malformed.</p>
+    <a href="{% url 'dashboard:index' %}" class="btn btn-primary">Return to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

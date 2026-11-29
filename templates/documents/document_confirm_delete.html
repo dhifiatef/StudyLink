@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Delete Document — Study Link{% endblock %}
+{% block page_title %}Delete Document{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto;">
+  <div class="card" style="border-top: 4px solid var(--status-danger);">
+    <div class="card-header">
+      <h3 class="card-title" style="color: var(--status-danger);">Confirm Document Deletion</h3>
+    </div>
+    <div style="padding: 10px 0 20px;">
+      <p style="font-size: 0.95rem; margin-bottom: 14px;">
+        Are you sure you want to permanently delete the document <strong>{{ document.title }}</strong>?
+      </p>
+    </div>
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display: flex; justify-content: flex-end; gap: 12px;">
+        <a href="{% url 'students:student_list' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — Study Link{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 750px; margin: 0 auto;">
+  <div class="card" style="border-top: 4px solid var(--primary);">
+    <div class="card-header">
+      <h3 class="card-title">{{ title }}</h3>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">University *</label>
+        {{ form.university }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Program Name *</label>
+        {{ form.name }}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Degree Level</label>
+          {{ form.degree_level }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration</label>
+          {{ form.duration }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Tuition Fee</label>
+          {{ form.tuition_fee }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Currency</label>
+          {{ form.currency }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Intake Months</label>
+        {{ form.intake_months }}
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 16px;">
+        <a href="{% url 'universities:university_list' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Program</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

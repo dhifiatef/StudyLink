@@ -1,0 +1,714 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Ticket #{{ ticket.ticket_id }} — Study Link{% endblock %}
+{% block page_title %}Ticket #{{ ticket.ticket_id }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1300px; margin: 0 auto;">
+
+  <!-- Urgent Priority Banner (When Flagged by Staff) -->
+  {% if ticket.is_urgent %}
+  <div style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-radius: var(--radius-lg); padding: 18px 24px; color: #ffffff; margin-bottom: 20px; box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.3); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+    <div style="display: flex; align-items: flex-start; gap: 14px;">
+      <div style="background: rgba(255,255,255,0.2); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+      </div>
+      <div>
+        <div style="font-size: 1.1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 8px;">
+          <span>URGENT — FAST TRACK PROCESSING REQUIRED</span>
+        </div>
+        <div style="font-size: 0.95rem; margin-top: 4px; opacity: 0.95; font-weight: 600;">
+          Staff Note: "{{ ticket.urgent_reason|default:'Immediate application/visa action required.' }}"
+        </div>
+        <div style="font-size: 0.78rem; opacity: 0.85; margin-top: 4px;">
+          Flagged by <strong>{{ ticket.urgent_marked_by.display_name|default:'Staff' }}</strong> on {{ ticket.urgent_marked_at|date:"M d, Y · h:i A" }}
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <form method="POST" action="{% url 'registrations:toggle_urgency' ticket.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="action_type" value="CLEAR_URGENT">
+        <button type="submit" class="btn" style="background-color: #ffffff; color: #dc2626; font-weight: 800; border: none; padding: 9px 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+          Clear Urgent Flag
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Rejection Alert Banners (Requirement 8) -->
+  {% for item in document_checklist %}
+    {% if item.status == 'REJECTED' %}
+    <div style="background: #fef2f2; border-left: 5px solid var(--status-danger); border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="color: var(--status-danger); display: inline-flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+        </span>
+        <div>
+          <div style="font-weight: 800; color: #991b1b; font-size: 0.95rem;">
+            Document Rejected: {{ item.label }}
+          </div>
+          <div style="font-size: 0.85rem; color: #7f1d1d; margin-top: 2px;">
+            <strong>Reason:</strong> {{ item.rejection_reason|default:'Document unclear or invalid. Please re-upload a compliant copy.' }}
+          </div>
+        </div>
+      </div>
+      <div>
+        <button onclick="openReplaceModal('{{ item.doc_record.pk }}', '{{ item.label|escapejs }}')" class="btn btn-danger btn-sm" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <span>Replace & Re-upload Document</span>
+        </button>
+      </div>
+    </div>
+    {% elif item.status == 'REQUIRES_REUPLOAD' %}
+    <div style="background: #fffbeb; border-left: 5px solid var(--status-warning); border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="color: var(--status-warning); display: inline-flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </span>
+        <div>
+          <div style="font-weight: 800; color: #92400e; font-size: 0.95rem;">
+            Re-upload Requested: {{ item.label }}
+          </div>
+          <div style="font-size: 0.85rem; color: #78350f; margin-top: 2px;">
+            <strong>Instructions:</strong> {{ item.rejection_reason|default:'Please upload an updated or clearer version of this document.' }}
+          </div>
+        </div>
+      </div>
+      <div>
+        <button onclick="openReplaceModal('{{ item.doc_record.pk }}', '{{ item.label|escapejs }}')" class="btn btn-warning btn-sm" style="font-weight: 700; color: #ffffff; background-color: var(--status-warning); border: none;">
+          Upload New Version
+        </button>
+      </div>
+    </div>
+    {% endif %}
+  {% endfor %}
+
+  <!-- Ticket Header Card -->
+  <div class="card" style="border-top: 4px solid {% if ticket.is_urgent %}var(--status-danger){% else %}var(--primary){% endif %}; margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap;">
+          <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main);">
+            Application #{{ ticket.ticket_id }}
+          </h2>
+          <span class="badge badge-indigo" style="font-size: 0.88rem; padding: 6px 14px; font-weight: 700;">
+            {{ ticket.get_study_level_display }}
+          </span>
+          {% if ticket.is_urgent %}
+          <span class="badge badge-danger" style="font-size: 0.88rem; padding: 6px 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+            <span>Urgent Priority</span>
+          </span>
+          {% endif %}
+          <span class="badge {{ ticket.registration_status_badge.0 }}" style="font-size: 0.88rem; padding: 6px 14px;">
+            {{ ticket.registration_status_badge.1 }}
+          </span>
+          <span class="badge {{ ticket.commission_status_badge.0 }}" style="font-size: 0.88rem; padding: 6px 14px;">
+            {{ ticket.commission_status_badge.1 }}
+          </span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Created on {{ ticket.created_at|date:"M d, Y · h:i A" }} · Major: <strong>{{ ticket.study_field|default:'General' }}</strong> · Marketing Agent: <strong>{{ ticket.marketing_employee.display_name|default:'Unassigned' }}</strong>
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        {% if not ticket.is_urgent %}
+        <button onclick="openModal('markUrgentModal')" class="btn btn-danger btn-sm" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+          <span>Mark Urgent & Add Note</span>
+        </button>
+        {% else %}
+        <button onclick="openModal('markUrgentModal')" class="btn btn-secondary btn-sm" style="color: var(--status-danger); display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+          <span>Edit Urgent Note</span>
+        </button>
+        {% endif %}
+
+        <button onclick="openModal('updateStatusModal')" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+          <span>Update Status</span>
+        </button>
+
+        <button onclick="openModal('reportIssueModal')" class="btn btn-secondary btn-sm" style="color: var(--status-danger); display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <span>Report Issue</span>
+        </button>
+
+        <button onclick="openModal('uploadDocModal')" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          <span>Upload Custom Doc</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid layout: Left column = Details + Document Verification Matrix; Right column = Timeline Stepper -->
+  <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px;">
+
+    <!-- Left Column: Student Info, Academic Info, Document Verification Console -->
+    <div>
+      
+      <!-- Student Information Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Student Information</h3>
+          <a href="{% url 'students:student_detail' ticket.student.pk %}" class="btn btn-secondary btn-sm">Full Profile &rarr;</a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 0.9rem;">
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Full Name</div>
+            <div style="font-weight: 700; color: var(--text-main); font-size: 1.05rem;">{{ ticket.student.full_name }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Student ID</div>
+            <div style="font-weight: 600;">{{ ticket.student.student_id }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Passport Number</div>
+            <div style="font-weight: 700; color: var(--primary);">{{ ticket.student.passport_number|default:'Not provided' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Nationality</div>
+            <div>{{ ticket.student.nationality }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Email</div>
+            <div>{{ ticket.student.email }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Phone</div>
+            <div>{{ ticket.student.phone }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- University & Academic Program Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Study Level & Academic Program Details</h3>
+          <span class="badge badge-info">{{ ticket.get_application_status_display }}</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 0.9rem;">
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Study Level</div>
+            <div style="font-weight: 800; color: var(--primary); font-size: 1.05rem;">{{ ticket.get_study_level_display }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Intended Study Field / Major</div>
+            <div style="font-weight: 700; color: var(--text-main);">{{ ticket.study_field|default:'General Studies' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Target University / Institute</div>
+            <div style="font-weight: 700; color: var(--text-main);">{{ ticket.university.name }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">{{ ticket.university.city }}, {{ ticket.university.country }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Academic Program</div>
+            <div style="font-weight: 600;">{{ ticket.program.name }}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">{{ ticket.program.get_degree_level_display }} · {{ ticket.program.duration }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Intake Term</div>
+            <div style="font-weight: 700; color: var(--primary);">{{ ticket.intake }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">EMGS Visa Progress</div>
+            <div style="font-weight: 700; color: var(--status-indigo);">{{ ticket.emgs_progress }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- DOCUMENT VERIFICATION & MANAGEMENT CONSOLE (Requirements 7 & 8) -->
+      <!-- ===================================================================== -->
+      <div class="card" style="border-top: 4px solid var(--primary);">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>
+              <span>Required Documents & Verification Matrix</span>
+            </h3>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">
+              Tailored for {{ ticket.get_study_level_display }} · {{ document_checklist|length }} checklist items
+            </span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          {% for item in document_checklist %}
+          <div style="padding: 16px; background: {% if item.status == 'APPROVED' %}#f0fdf4{% elif item.status == 'REJECTED' %}#fef2f2{% elif item.status == 'REQUIRES_REUPLOAD' %}#fffbeb{% else %}#ffffff{% endif %}; border: 1px solid {% if item.status == 'APPROVED' %}#bbf7d0{% elif item.status == 'REJECTED' %}#fecaca{% elif item.status == 'REQUIRES_REUPLOAD' %}#fde68a{% else %}var(--border){% endif %}; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+            
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);">
+                    {{ item.label }}
+                  </span>
+                  {% if item.is_required %}
+                  <span class="badge badge-danger" style="font-size: 0.68rem;">Required</span>
+                  {% else %}
+                  <span class="badge badge-gray" style="font-size: 0.68rem;">Optional</span>
+                  {% endif %}
+                  <span class="badge {{ item.status_badge_class }}" style="font-size: 0.74rem;">
+                    {{ item.status_display }}
+                  </span>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+                  {{ item.description }}
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                {% if item.is_uploaded %}
+                  <!-- Download / View File -->
+                  <a href="{% url 'documents:download' item.doc_record.pk %}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px;" title="Download Document">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    <span>Download</span>
+                  </a>
+
+                  <!-- Replace File Button -->
+                  <button onclick="openReplaceModal('{{ item.doc_record.pk }}', '{{ item.label|escapejs }}')" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px;" title="Replace Document">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    <span>Replace</span>
+                  </button>
+
+                  <!-- Staff Verification Actions -->
+                  {% if user.is_manager or user.is_registration or user.is_super_admin %}
+                    <button onclick="openVerifyModal('{{ item.doc_record.pk }}', '{{ item.label|escapejs }}')" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                      <span>Review / Verify</span>
+                    </button>
+                  {% endif %}
+
+                {% else %}
+                  <!-- Document Not Yet Uploaded -->
+                  <button onclick="openUploadModalForType('{{ item.doc_type }}', '{{ item.label|escapejs }}')" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; font-weight: 700;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                    <span>Upload Now</span>
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Uploaded File Info -->
+            {% if item.is_uploaded %}
+            <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); flex-wrap: wrap; gap: 6px;">
+              <div>
+                File: <strong>{{ item.filename }}</strong> ({{ item.file_size }}) · Uploaded on {{ item.uploaded_at|date:"M d, Y" }}
+              </div>
+              {% if item.verified_by %}
+              <div>
+                Reviewed by: <strong>{{ item.verified_by.display_name }}</strong>
+              </div>
+              {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Rejection Reason Highlight Box (Requirement 8) -->
+            {% if item.rejection_reason %}
+            <div style="margin-top: 10px; padding: 10px 12px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 6px; font-size: 0.82rem; color: #9f1239;">
+              <strong>Reviewer Note / Rejection Reason:</strong> {{ item.rejection_reason }}
+            </div>
+            {% endif %}
+
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Process Timeline History -->
+    <div>
+      <div class="card" style="position: sticky; top: 84px;">
+        <div class="card-header">
+          <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Process Timeline History</span>
+          </h3>
+          <span class="badge badge-info">{{ timeline_steps.count }} Events</span>
+        </div>
+
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+          Chronological record of student registration lifecycle and staff actions.
+        </p>
+
+        <!-- Vertical Timeline Component -->
+        <div class="timeline">
+          {% for step in timeline_steps %}
+          <div class="timeline-item">
+            <div class="timeline-node {{ step.status_badge }}"></div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <span class="timeline-title" style="{% if 'URGENT' in step.stage %}color: var(--status-danger); font-weight: 700;{% endif %}">
+                  {{ step.stage }}
+                </span>
+                <span class="timeline-time">{{ step.created_at|date:"M d, Y · h:i A" }}</span>
+              </div>
+              {% if step.description %}
+              <div class="timeline-desc">{{ step.description }}</div>
+              {% endif %}
+              <div class="timeline-author">
+                By: {{ step.author.display_name|default:'System' }}
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div style="color: var(--text-muted); font-size: 0.85rem;">No timeline entries recorded yet.</div>
+          {% endfor %}
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;">
+          <button onclick="openModal('updateStatusModal')" class="btn btn-primary" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+            <span>Update Status & Add Timeline Step</span>
+          </button>
+          {% if not ticket.is_urgent %}
+          <button onclick="openModal('markUrgentModal')" class="btn btn-danger" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+            <span>Flag as Urgent for Fast-Track</span>
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL: REVIEW / VERIFY DOCUMENT (Approve, Reject, Request Re-upload) -->
+<!-- ===================================================================== -->
+<div id="verifyDocModal" class="modal-backdrop">
+  <div class="modal-card" style="border-top: 4px solid var(--primary);">
+    <div class="modal-header">
+      <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+        <span>Review & Verify Document</span>
+      </h3>
+      <button class="modal-close" onclick="closeModal('verifyDocModal')">&times;</button>
+    </div>
+    <form id="verifyDocForm" method="POST" action="">
+      {% csrf_token %}
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; margin-bottom: 14px; color: var(--text-main);">
+          Reviewing: <strong id="modalVerifyDocTitle"></strong>
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Verification Decision *</label>
+          <select name="action" class="form-select" id="verifyActionSelect" onchange="toggleRejectionReasonInput()" required>
+            <option value="APPROVE">✅ Approve Document (Meets all admission criteria)</option>
+            <option value="REJECT">❌ Reject Document (Enter mandatory rejection reason below)</option>
+            <option value="REQUEST_REUPLOAD">⚠️ Request Re-upload (Specify instructions for student)</option>
+            <option value="UNDER_REVIEW">🔍 Mark Under Review</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="rejectionReasonBox" style="display: none;">
+          <label class="form-label" style="color: var(--status-danger); font-weight: 700;">
+            Rejection Reason / Re-upload Instructions for Student *
+          </label>
+          <textarea name="rejection_reason" id="rejectionReasonInput" class="form-textarea" rows="3" placeholder="e.g. The document is unclear. Please upload a clearer copy."></textarea>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">
+            This explanation will be prominently displayed to the applicant and staff.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Internal Reviewer Notes (Optional)</label>
+          <textarea name="notes" class="form-textarea" rows="2" placeholder="Internal notes for operations/admissions team..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('verifyDocModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Submit Verification</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL: REPLACE DOCUMENT FILE -->
+<!-- ===================================================================== -->
+<div id="replaceDocModal" class="modal-backdrop">
+  <div class="modal-card" style="border-top: 4px solid var(--status-warning);">
+    <div class="modal-header">
+      <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+        <span>Replace / Re-upload Document</span>
+      </h3>
+      <button class="modal-close" onclick="closeModal('replaceDocModal')">&times;</button>
+    </div>
+    <form id="replaceDocForm" method="POST" action="" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; margin-bottom: 14px; color: var(--text-main);">
+          Uploading replacement file for: <strong id="modalReplaceDocTitle"></strong>
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Choose New Document File (PDF, JPG, PNG - Max 10MB) *</label>
+          <input type="file" name="file" class="form-input-file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+        </div>
+
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; font-size: 0.8rem; color: #166534;">
+          Uploading a new file will reset its status to <strong>Uploaded</strong> and remove previous rejection flags.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('replaceDocModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Upload Replacement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL: UPLOAD MISSING DOCUMENT SLOT -->
+<!-- ===================================================================== -->
+<div id="uploadSlotModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title" id="uploadSlotHeader">Upload Required Document</h3>
+      <button class="modal-close" onclick="closeModal('uploadSlotModal')">&times;</button>
+    </div>
+    <form method="POST" action="{% url 'documents:upload' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="student" value="{{ ticket.student.pk }}">
+      <input type="hidden" name="ticket" value="{{ ticket.pk }}">
+      <input type="hidden" name="document_type" id="modalSlotDocType" value="">
+      <input type="hidden" name="title" id="modalSlotDocTitle" value="">
+      
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; margin-bottom: 14px; color: var(--text-main);">
+          Attach file for: <strong id="modalSlotDocLabel"></strong>
+        </p>
+        <div class="form-group">
+          <label class="form-label">Choose File (PDF, JPG, PNG - Max 10MB) *</label>
+          <input type="file" name="file" class="form-input-file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes (Optional)</label>
+          <textarea name="notes" class="form-textarea" rows="2" placeholder="Optional notes..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('uploadSlotModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Upload Document</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Mark Urgent & Add Note Modal -->
+<div id="markUrgentModal" class="modal-backdrop">
+  <div class="modal-card" style="border-top: 4px solid var(--status-danger);">
+    <div class="modal-header">
+      <h3 class="modal-title" style="color: var(--status-danger); display: flex; align-items: center; gap: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+        <span>Mark Application as Urgent</span>
+      </h3>
+      <button class="modal-close" onclick="closeModal('markUrgentModal')">&times;</button>
+    </div>
+    <form method="POST" action="{% url 'registrations:toggle_urgency' ticket.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="action_type" value="MARK_URGENT">
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; margin-bottom: 14px; color: var(--text-main);">
+          Flagging student <strong>{{ ticket.student.full_name }}</strong> (<code>#{{ ticket.ticket_id }}</code>) for fast-track processing.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Urgent Processing Reason & Instructions for Staff *</label>
+          {{ urgent_form.urgent_reason }}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('markUrgentModal')">Cancel</button>
+        <button type="submit" class="btn btn-danger">Confirm Urgent Flag</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Update Status Modal -->
+<div id="updateStatusModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Update Ticket Status & Timeline</h3>
+      <button class="modal-close" onclick="closeModal('updateStatusModal')">&times;</button>
+    </div>
+    <form method="POST" action="{% url 'registrations:update_status' ticket.pk %}">
+      {% csrf_token %}
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Timeline Stage Title</label>
+          {{ status_form.stage_title }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Registration Status</label>
+          {{ status_form.registration_status }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Application Status</label>
+          {{ status_form.application_status }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">EMGS Progress</label>
+          {{ status_form.emgs_progress }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes & Remarks</label>
+          {{ status_form.notes }}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('updateStatusModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save & Record to Timeline</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Report Issue Modal -->
+<div id="reportIssueModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Report Issue / Remark</h3>
+      <button class="modal-close" onclick="closeModal('reportIssueModal')">&times;</button>
+    </div>
+    <form method="POST" action="{% url 'registrations:report_issue' ticket.pk %}">
+      {% csrf_token %}
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Issue Type</label>
+          {{ issue_form.issue_type }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          {{ issue_form.subject }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Detailed Explanation</label>
+          {{ issue_form.details }}
+        </div>
+        <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+          {{ issue_form.is_urgent }}
+          <label class="form-label" style="margin: 0;">Mark as Urgent Issue</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('reportIssueModal')">Cancel</button>
+        <button type="submit" class="btn btn-danger">Submit Issue Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Upload Custom Doc Modal -->
+<div id="uploadDocModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Upload Custom Document</h3>
+      <button class="modal-close" onclick="closeModal('uploadDocModal')">&times;</button>
+    </div>
+    <form method="POST" action="{% url 'documents:upload' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="student" value="{{ ticket.student.pk }}">
+      <input type="hidden" name="ticket" value="{{ ticket.pk }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Document Type</label>
+          <select name="document_type" class="form-select" required>
+            <option value="PASSPORT">Passport Copy</option>
+            <option value="PERSONAL_PHOTO">Personal Photo (White Background)</option>
+            <option value="HIGH_SCHOOL_CERT_AR">High School Certificate (Arabic)</option>
+            <option value="HIGH_SCHOOL_CERT_EN">High School Certificate (English)</option>
+            <option value="BACHELOR_CERT_AR">Bachelor's Certificate (Arabic)</option>
+            <option value="BACHELOR_CERT_EN">Bachelor's Certificate (English)</option>
+            <option value="MASTER_CERT_AR">Master's Certificate (Arabic)</option>
+            <option value="MASTER_CERT_EN">Master's Certificate (English)</option>
+            <option value="STUDENT_CV">Student CV</option>
+            <option value="ENGLISH_TEST">English Language Certificate</option>
+            <option value="WORK_EXPERIENCE">Work Experience Certificate</option>
+            <option value="RECOMMENDATION_LETTER_1">Recommendation Letter 1</option>
+            <option value="RECOMMENDATION_LETTER_2">Recommendation Letter 2</option>
+            <option value="RESEARCH_PROPOSAL">Research Proposal</option>
+            <option value="OFFER_LETTER">University Offer Letter</option>
+            <option value="PAYMENT_RECEIPT">Payment Receipt</option>
+            <option value="VISA_EMGS">EMGS / Visa Approval Letter</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Document Title</label>
+          <input type="text" name="title" class="form-input" required placeholder="e.g. Official Bachelor Degree Transcript">
+        </div>
+        <div class="form-group">
+          <label class="form-label">File (PDF, JPG, PNG, DOCX - Max 10MB)</label>
+          <input type="file" name="file" class="form-input-file" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes (Optional)</label>
+          <textarea name="notes" class="form-textarea" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('uploadDocModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Upload Document</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+function openVerifyModal(docId, docTitle) {
+  document.getElementById('modalVerifyDocTitle').textContent = docTitle;
+  document.getElementById('verifyDocForm').action = `/documents/${docId}/verify/`;
+  document.getElementById('verifyActionSelect').value = 'APPROVE';
+  toggleRejectionReasonInput();
+  openModal('verifyDocModal');
+}
+
+function toggleRejectionReasonInput() {
+  const action = document.getElementById('verifyActionSelect').value;
+  const reasonBox = document.getElementById('rejectionReasonBox');
+  const reasonInput = document.getElementById('rejectionReasonInput');
+
+  if (action === 'REJECT' || action === 'REQUEST_REUPLOAD') {
+    reasonBox.style.display = 'block';
+    reasonInput.required = true;
+    if (action === 'REJECT' && !reasonInput.value) {
+      reasonInput.placeholder = 'e.g. The document is unclear. Please upload a clearer copy.';
+    }
+  } else {
+    reasonBox.style.display = 'none';
+    reasonInput.required = false;
+  }
+}
+
+function openReplaceModal(docId, docTitle) {
+  document.getElementById('modalReplaceDocTitle').textContent = docTitle;
+  document.getElementById('replaceDocForm').action = `/documents/${docId}/replace/`;
+  openModal('replaceDocModal');
+}
+
+function openUploadModalForType(docType, docLabel) {
+  document.getElementById('modalSlotDocType').value = docType;
+  document.getElementById('modalSlotDocTitle').value = docLabel + ' - {{ ticket.student.full_name|escapejs }}';
+  document.getElementById('modalSlotDocLabel').textContent = docLabel;
+  openModal('uploadSlotModal');
+}
+</script>
+{% endblock %}
+{% endblock %}

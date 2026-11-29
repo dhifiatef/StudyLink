@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ student.full_name }} — Study Link Profile{% endblock %}
+{% block page_title %}Student Profile: {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1300px; margin: 0 auto;">
+
+  <!-- Student Profile Header (Requirement 14) -->
+  <div class="card" style="border-top: 4px solid var(--primary); margin-bottom: 24px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 18px;">
+        <div class="user-avatar" style="width: 64px; height: 64px; font-size: 1.5rem;">
+          {{ student.first_name|slice:":1"|upper }}
+        </div>
+        <div>
+          <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-bottom: 2px;">
+            {{ student.full_name }}
+          </h2>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-muted);">
+            <span>ID: <strong>{{ student.student_id }}</strong></span>
+            <span>·</span>
+            <span>Passport: <strong style="color: var(--primary);">{{ student.passport_number|default:'N/A' }}</strong></span>
+            <span>·</span>
+            <span>Nationality: <strong>{{ student.nationality }}</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <a href="{% url 'registrations:ticket_create' %}?student_id={{ student.pk }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+          <span>Apply New Ticket</span>
+        </a>
+        <a href="{% url 'students:student_edit' student.pk %}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+          <span>Edit Profile</span>
+        </a>
+        {% if user.is_manager %}
+        <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-danger btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>Delete</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid: Student Bio & Registration Tickets History -->
+  <div style="display: grid; grid-template-columns: 1.1fr 1.9fr; gap: 24px;">
+    
+    <!-- Left Column: Personal Information & Contact -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Personal & Contact Info</h3>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; font-size: 0.9rem;">
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Email Address</div>
+            <div style="font-weight: 600;">{{ student.email }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Phone Number</div>
+            <div style="font-weight: 600;">{{ student.phone }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Gender & DOB</div>
+            <div>{{ student.get_gender_display }} · {{ student.date_of_birth|default:'Not provided' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Passport Expiry Date</div>
+            <div>{{ student.passport_expiry|default:'Not provided' }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Address / Residence</div>
+            <div>{{ student.address|default:'Not provided' }} ({{ student.country_of_residence }})</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Emergency Contact</div>
+            <div>{{ student.emergency_contact_name|default:'-' }} ({{ student.emergency_contact_phone|default:'-' }})</div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Registered By Agent</div>
+            <div style="font-weight: 600; color: var(--primary);">{{ student.created_by.display_name|default:'System' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Uploaded Documents Vault -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Student Documents ({{ documents.count }})</h3>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          {% for doc in documents %}
+          <div style="padding: 10px 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <div style="font-weight: 600; font-size: 0.85rem;">{{ doc.title }}</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">{{ doc.get_document_type_display }} · {{ doc.file_size_display }}</div>
+            </div>
+            <a href="{% url 'documents:download' doc.pk %}" class="btn btn-secondary btn-sm" style="padding: 4px 8px; display: inline-flex; align-items: center; gap: 4px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            </a>
+          </div>
+          {% empty %}
+          <div style="color: var(--text-muted); font-size: 0.85rem;">No documents uploaded.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Registration Tickets History -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Registration Tickets History ({{ tickets.count }})</h3>
+          <a href="{% url 'registrations:ticket_create' %}?student_id={{ student.pk }}" class="btn btn-primary btn-sm">+ New Application</a>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          {% for ticket in tickets %}
+          <div style="padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; box-shadow: var(--shadow-sm);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+              <div>
+                <a href="{% url 'registrations:ticket_detail' ticket.pk %}" style="font-weight: 800; color: var(--primary); font-size: 1.1rem;">
+                  #{{ ticket.ticket_id }}
+                </a>
+                <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 8px;">
+                  Intake: {{ ticket.intake }}
+                </span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <span class="badge {{ ticket.registration_status_badge.0 }}">
+                  {{ ticket.registration_status_badge.1 }}
+                </span>
+                <span class="badge {{ ticket.commission_status_badge.0 }}">
+                  {{ ticket.commission_status_badge.1 }}
+                </span>
+              </div>
+            </div>
+
+            <div style="font-size: 0.9rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">
+              {{ ticket.university.name }}
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+              {{ ticket.program.name }} ({{ ticket.program.get_degree_level_display }})
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f1f5f9; padding-top: 10px; font-size: 0.82rem;">
+              <div>
+                Commission: <strong style="color: var(--primary);">{{ ticket.commission_currency }} {{ ticket.commission_amount|floatformat:2|intcomma }}</strong>
+              </div>
+              <a href="{% url 'registrations:ticket_detail' ticket.pk %}" class="btn btn-secondary btn-sm" style="padding: 4px 10px;">
+                Manage Ticket & Timeline &rarr;
+              </a>
+            </div>
+          </div>
+          {% empty %}
+          <div style="text-align: center; padding: 30px; color: var(--text-muted);">
+            No registration tickets found for this student.
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

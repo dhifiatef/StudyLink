@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Delete Student — Study Link{% endblock %}
+{% block page_title %}Confirm Delete{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto;">
+  <div class="card" style="border-top: 4px solid var(--status-danger);">
+    <div class="card-header">
+      <h3 class="card-title" style="color: var(--status-danger);">Delete Student Profile</h3>
+    </div>
+    <div style="padding: 10px 0 20px;">
+      <p style="font-size: 0.95rem; margin-bottom: 14px;">
+        Are you sure you want to permanently delete the profile of <strong>{{ student.full_name }}</strong> (<code>{{ student.student_id }}</code>)?
+      </p>
+      <div class="alert alert-danger" style="font-size: 0.85rem;">
+        ⚠️ This action cannot be undone. All associated tickets and document records will also be removed.
+      </div>
+    </div>
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display: flex; justify-content: flex-end; gap: 12px;">
+        <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

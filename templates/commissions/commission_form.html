@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Edit Commission #{{ commission.id }} — Study Link{% endblock %}
+{% block page_title %}Edit Commission #{{ commission.id }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 750px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Edit Commission Record</h3>
+    </div>
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Amount</label>
+          {{ form.amount }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Currency</label>
+          {{ form.currency }}
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          {{ form.status }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Payment Reference</label>
+          {{ form.payment_reference }}
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Expected Date</label>
+          {{ form.expected_date }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Received Date</label>
+          {{ form.received_date }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        {{ form.notes }}
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <a href="{% url 'commissions:commission_list' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
